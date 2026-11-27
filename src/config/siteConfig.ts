@@ -1,0 +1,368 @@
+export interface FeatureItem {
+  id: string;
+  title: string;
+  description: string;
+  studioTag: string;
+  iconKey:
+    | 'script'
+    | 'storyboard'
+    | 'style'
+    | 'clips'
+    | 'shorts'
+    | 'motion';
+}
+
+export interface StepItem {
+  number: string;
+  label: string;
+  title: string;
+  description: string;
+}
+
+export interface ControlPillar {
+  id: string;
+  title: string;
+  description: string;
+  iconKey: 'local' | 'review' | 'styles';
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const SITE_CONFIG = {
+  brand: {
+    name: 'YT Automator',
+    community: 'Bene Mentorship',
+    footerTagline:
+      'Built for creators who want faster workflows without losing creative control.',
+    disclaimer:
+      'Customers are responsible for their own content rights, footage, voice permissions, accounts, API usage and publishing decisions.',
+  },
+
+  pricing: {
+    headline: 'Get the full creator system.',
+    currency: 'NGN' as const,
+    currencySymbol: '₦',
+    initialPriceNgn: 30000,
+    initialPriceKobo: 3000000,
+    paymentTypeLabel: 'One-time payment',
+    ctaLabel: 'Get access through Bene Mentorship',
+    includes: [
+      'Private repository access',
+      'Local installation guide',
+      'Core creator studios',
+      'Built-in presets and style previews',
+      'Ongoing repository updates while access is provided',
+    ],
+  },
+
+  navigation: [
+    { label: 'Features', href: '#features' },
+    { label: 'How It Works', href: '#how-it-works' },
+    { label: 'Storyboard', href: '#storyboard' },
+    { label: 'Requirements', href: '#requirements' },
+    { label: 'FAQ', href: '#faq' },
+  ],
+
+  hero: {
+    eyebrow: 'Local Creator Software · Bene Mentorship',
+    headline: 'Turn ideas into videos people watch.',
+    subheadline:
+      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or permitted reference.',
+    primaryCta: 'Get YT Automator — ₦30,000',
+    secondaryCta: 'See what it creates',
+    trustLine:
+      'Runs locally on your computer. Your projects and personal files stay with you.',
+    placeholders: {
+      main: '[ADD MAIN PRODUCT PREVIEW]',
+      shorts: '[ADD SHORTS PREVIEW]',
+      storyboard: '[ADD VISUAL STORYBOARD PREVIEW]',
+    },
+  },
+
+  features: [
+    {
+      id: 'script-to-video',
+      title: 'Script to Video',
+      description:
+        'Paste a script or upload a voice-over. YT Automator creates a visual plan, helps source clips, adds captions, movement, transitions and renders your video.',
+      studioTag: 'Long-Form Studio',
+      iconKey: 'script',
+    },
+    {
+      id: 'visual-storyboard',
+      title: 'Visual Storyboard',
+      description:
+        'Upload a voice-over or paste a script. The tool generates scene images automatically, lets you preview or regenerate scenes, then synchronizes everything into an MP4.',
+      studioTag: 'Scene-by-Scene Review',
+      iconKey: 'storyboard',
+    },
+    {
+      id: 'style-reaping',
+      title: 'Style Reaping',
+      description:
+        'Study permitted reference videos to understand their pacing, captions, scene rhythm and visual language. Build an original reusable style without copying the original video.',
+      studioTag: 'Original Style Builder',
+      iconKey: 'style',
+    },
+    {
+      id: 'clip-studio',
+      title: 'Clip Studio',
+      description:
+        'Turn podcasts, interviews, streams and long-form videos into focused clips with captions, hooks and platform-ready framing.',
+      studioTag: 'Podcast & Stream Clips',
+      iconKey: 'clips',
+    },
+    {
+      id: 'shorts-and-social',
+      title: 'Shorts and Social Content',
+      description:
+        'Create Shorts, Reels and TikToks from an idea, script, narration or longer source video.',
+      studioTag: '9:16 Short Studio',
+      iconKey: 'shorts',
+    },
+    {
+      id: 'motion-design-lab',
+      title: 'Motion Design Lab',
+      description:
+        'Plan original motion graphics for apps, products and startups. Upload a permitted reference to study techniques, then build an editable original direction.',
+      studioTag: 'Editable Motion Plans',
+      iconKey: 'motion',
+    },
+  ] as FeatureItem[],
+
+  howItWorks: [
+    {
+      number: '01',
+      label: 'Step 1',
+      title: 'Bring your idea',
+      description:
+        'Start with a script, voice-over, topic, uploaded video, podcast or permitted reference link.',
+    },
+    {
+      number: '02',
+      label: 'Step 2',
+      title: 'Choose your direction',
+      description:
+        'Pick a built-in preset, create your own style, or choose a visual direction for your project.',
+    },
+    {
+      number: '03',
+      label: 'Step 3',
+      title: 'Review before rendering',
+      description:
+        'Preview scene plans, images, clips and captions. Regenerate or replace anything that does not fit.',
+    },
+    {
+      number: '04',
+      label: 'Step 4',
+      title: 'Export your video',
+      description:
+        'Render a complete MP4 locally on your computer, with project files and credits where required.',
+    },
+  ] as StepItem[],
+
+  storyboardSpotlight: {
+    eyebrow: 'Visual Storyboard Spotlight',
+    headline: 'From voice-over to visual story.',
+    description:
+      'Upload your narration or paste your script. YT Automator automatically divides it into scenes, creates image directions and generates the visuals using your own Gemini account. You preview the scenes, regenerate anything you dislike, then continue to synchronize visuals with the narration and render the final MP4.',
+    stages: [
+      {
+        id: 'input',
+        step: 'Stage 01',
+        title: 'Voice-over or Script',
+        summary: 'Drop in your recorded narration or paste a script to map scene beats and timing.',
+        placeholderLabel: '[ADD VOICE-OVER UPLOAD SCREENSHOT]',
+        caption: 'Audio timeline & automatic narration segmentation',
+      },
+      {
+        id: 'scenes',
+        step: 'Stage 02',
+        title: 'Automatic scenes + generated visuals',
+        summary:
+          'Review every generated scene visual, adjust direction notes, or regenerate any frame before rendering.',
+        placeholderLabel: '[ADD GENERATED STORYBOARD PREVIEW]',
+        caption: 'Approve each frame or regenerate individual scenes with your Gemini key',
+      },
+      {
+        id: 'export',
+        step: 'Stage 03',
+        title: 'Reviewed MP4 export',
+        summary:
+          'Synchronize approved scenes, captions, and pacing with your narration and render locally.',
+        placeholderLabel: '[ADD FINAL VIDEO PREVIEW]',
+        caption: 'Synchronized local MP4 export + project files',
+      },
+    ],
+  },
+
+  creatorControl: {
+    eyebrow: 'Creative Ownership',
+    headline: 'Built for creators who want control',
+    description:
+      'You stay in the director’s chair at every step. Create personal styles and presets tailored to your channel, with your local projects and user styles structured to remain separate from normal tool updates.',
+    pillars: [
+      {
+        id: 'stay-local',
+        title: 'Your projects stay local',
+        description:
+          'Everything runs on localhost on your own machine. Scripts, voice-overs, renders, and personal workspace folders stay with you—not locked inside a cloud editor.',
+        iconKey: 'local',
+      },
+      {
+        id: 'review-first',
+        title: 'Review before you render',
+        description:
+          'No blind one-click black box. Inspect scene plans, generated visuals, sourced clips, and caption timing—then regenerate or swap anything before final MP4 export.',
+        iconKey: 'review',
+      },
+      {
+        id: 'reusable-styles',
+        title: 'Build reusable styles',
+        description:
+          'Save your own visual directions and channel presets once and reuse them across projects. Your user styles and local projects are intended to remain separate from normal tool updates.',
+        iconKey: 'styles',
+      },
+    ] as ControlPillar[],
+  },
+
+  requirements: {
+    headline: 'What you need',
+    description:
+      'Clear, upfront requirements so you know exactly how YT Automator installs and runs on your machine before purchasing.',
+    required: [
+      'Windows 10/11 or macOS computer',
+      'Private GitHub access after payment',
+      'Python 3.12 or newer',
+      'Node.js 20 or newer',
+      'FFmpeg',
+      'Enough disk space for video files and renders',
+      'A capable coding agent such as Codex, Claude Code, Cursor or another suitable agent for installation/help',
+    ],
+    optional: [
+      'Gemini API key for AI image generation and Gemini voices',
+      'YouTube cookies from an account the customer controls, where YouTube downloading requires it',
+      'Their own footage, brand assets or voice-over',
+      'Optional paid AI/API accounts selected by the customer',
+      'Proxies only if they already own or have permission to use them',
+    ],
+    highlightedNote:
+      'API costs are separate. Customers use their own accounts and keys for optional AI services.',
+  },
+
+  included: {
+    eyebrow: 'Inside Your Access',
+    headline: 'What you receive',
+    description:
+      'Everything provided after your payment is confirmed through Bene Mentorship—clear deliverables without inflated promises.',
+    items: [
+      'Access to the private YT Automator GitHub repository',
+      'Detailed installation instructions for their coding agent',
+      'The local YT Automator application',
+      'Built-in presets and shipped style previews',
+      'Visual Storyboard, Short Studio, Clip Studio, Motion Design Lab and other creator tools',
+      'In-app guides that explain each tab',
+      'Future updates made available through the private repository',
+    ],
+  },
+
+  faqs: [
+    {
+      id: 'website-or-software',
+      question: 'Is this a website or software?',
+      answer:
+        'It is software that runs locally on your own computer through localhost after installation.',
+    },
+    {
+      id: 'need-to-code',
+      question: 'Do I need to know how to code?',
+      answer:
+        'No. You need a capable coding agent to help install and work with the tool, and the app includes guides for each section.',
+    },
+    {
+      id: 'generate-automatically',
+      question: 'Does it generate everything automatically?',
+      answer:
+        'It automates much of the planning, scene creation, visual generation, clip sourcing and editing workflow. You still review the visuals and approve the final direction before rendering.',
+    },
+    {
+      id: 'image-prompts',
+      question: 'Do I need to write image prompts?',
+      answer:
+        'Not for Visual Storyboard. You upload a voice-over or paste a script, choose a visual direction, and the tool creates scene/image directions automatically. You can optionally edit or regenerate individual scenes.',
+    },
+    {
+      id: 'own-voiceover',
+      question: 'Can I use my own voice-over?',
+      answer:
+        'Yes. Upload your narration and the tool can build the visual story around its timing.',
+    },
+    {
+      id: 'generate-voiceovers',
+      question: 'Can it generate voice-overs?',
+      answer:
+        'Yes, with supported voice options. Gemini voices require the customer’s own Gemini API key.',
+    },
+    {
+      id: 'youtube-links',
+      question: 'Can it use YouTube links?',
+      answer:
+        'Yes, depending on the workflow. It can use permitted video links for research, style analysis or clipping. Users are responsible for having permission to use uploaded or downloaded material.',
+    },
+    {
+      id: 'long-videos-to-clips',
+      question: 'Can it turn long videos into clips?',
+      answer:
+        'Yes. Clip Studio is designed for podcasts, interviews, streams and long videos.',
+    },
+    {
+      id: 'copy-style-exactly',
+      question: 'Can it copy another creator’s video style exactly?',
+      answer:
+        'No. It can study editing techniques such as pacing, captions and scene rhythm, then help create an original style. It should not copy another creator’s footage, branding or exact sequence.',
+    },
+    {
+      id: 'need-gemini-key',
+      question: 'Do I need a Gemini key?',
+      answer:
+        'Only for Gemini-powered images and Gemini voice features. Other parts of the tool can work without it.',
+    },
+    {
+      id: 'api-costs-included',
+      question: 'Are API costs included in the ₦30,000?',
+      answer:
+        'No. The payment covers access to YT Automator. Optional third-party services, AI API usage, proxies and similar accounts are paid for by the customer if they choose to use them.',
+    },
+    {
+      id: 'where-projects-saved',
+      question: 'Where are my projects saved?',
+      answer: 'Projects are saved locally on the customer’s computer.',
+    },
+    {
+      id: 'how-updates-work',
+      question: 'How do updates work?',
+      answer:
+        'Customers receive updates through the private GitHub repository. The tool also includes an optional local updater after setup.',
+    },
+    {
+      id: 'share-repo-access',
+      question: 'Can I share my repository access?',
+      answer:
+        'No. Access is for the approved customer account only. Do not share the private repository, installation files or access credentials.',
+    },
+  ] as FaqItem[],
+
+  support: {
+    email: 'benedictpeter2008@gmail.com',
+    whatsappLabel: 'Bene Mentorship Support',
+    whatsappUrl: 'https://wa.me/2340000000000',
+  },
+} as const;
+
+export function formatNaira(amount: number): string {
+  return `₦${amount.toLocaleString('en-NG')}`;
+}

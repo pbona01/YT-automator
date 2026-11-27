@@ -1,0 +1,8 @@
+{
+  "name": "YT Automator",
+  "description": "Local AI-assisted video creation software for turning scripts, voice-overs, ideas, and permitted references into YouTube videos, Shorts, clips, visual storyboards, and motion content.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #090706;
+  --background-elevated: #110c09;
+  --foreground: #fbf4eb;
+  --card: #16100c;
+  --card-foreground: #fbf4eb;
+  --surface-warm: #1f1610;
+  --primary: #ea580c;
+  --primary-bright: #f97316;
+  --primary-foreground: #140a05;
+  --muted: #261b14;
+  --muted-foreground: #b8a392;
+  --border: rgba(251, 224, 198, 0.1);
+  --border-strong: rgba(249, 115, 22, 0.28);
+  --ring: #f97316;
+  --radius: 0.875rem;
+}
+
+@layer base {
+  html {
+    background-color: #090706;
+    color: #fbf4eb;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #090706;
+    color: #fbf4eb;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm studio grid texture */
+.bg-studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(251, 212, 178, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(251, 212, 178, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Soft burnt-orange & warm espresso studio glows */
+@keyframes warmGlowBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.05);
+    opacity: 0.62;
+  }
+}
+
+/* Restrained pixel fox idle/loading bounce */
+@keyframes foxHop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Subtle button sheen */
+@keyframes warmSheenSweep {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  24%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.animate-warm-glow {
+  animation: warmGlowBreathe 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-fox-hop {
+  animation: foxHop 1.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.btn-warm-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-warm-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 244, 230, 0.24),
+    transparent
+  );
+  transform: translateX(-150%) skewX(-20deg);
+  animation: warmSheenSweep 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-warm-glow,
+  .animate-fox-hop,
+  .btn-warm-sheen::after {
+    animation: none !important;
+  }
+}
