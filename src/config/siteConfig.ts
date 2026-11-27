@@ -36,6 +36,7 @@ export const SITE_CONFIG = {
   brand: {
     name: 'YT Automator',
     community: 'Bene Mentorship',
+    communityUrl: 'https://whop.com/benestudio-2',
     footerTagline:
       'Built for creators who want faster workflows without losing creative control.',
     disclaimer:
@@ -48,15 +49,21 @@ export const SITE_CONFIG = {
     currencySymbol: '₦',
     initialPriceNgn: 30000,
     initialPriceKobo: 3000000,
+    optionalMonthlyNgn: 5000,
+    totalLaunchSlots: 30,
+    claimedLaunchSlots: 3,
     paymentTypeLabel: 'One-time payment',
     ctaLabel: 'Get access through Bene Mentorship',
     includes: [
-      'Private repository access',
-      'Local installation guide',
-      'Core creator studios',
-      'Built-in presets and style previews',
-      'Ongoing repository updates while access is provided',
+      'Access to all YT Automator features',
+      'Installation and setup guidance',
+      'One month of FREE updates',
+      'One month of FREE private community access',
     ],
+    optionalRenewalHeadline: 'After the first month, ₦5,000/month is completely OPTIONAL.',
+    optionalRenewalBody:
+      'If you don’t renew, you can still use your existing version of the tool. You just won’t receive new updates or have access to the private community.',
+    noCompulsoryMonthlyNote: 'No compulsory monthly payment.',
   },
 
   navigation: [
@@ -266,7 +273,7 @@ export const SITE_CONFIG = {
       'Built-in presets and shipped style previews',
       'Visual Storyboard, Short Studio, Clip Studio, Motion Design Lab and other creator tools',
       'In-app guides that explain each tab',
-      'Future updates made available through the private repository',
+      'One month of FREE updates and one month of FREE private community access (optional ₦5,000/month afterwards — no compulsory monthly payment)',
     ],
   },
 
@@ -335,7 +342,7 @@ export const SITE_CONFIG = {
       id: 'api-costs-included',
       question: 'Are API costs included in the ₦30,000?',
       answer:
-        'No. The payment covers access to YT Automator. Optional third-party services, AI API usage, proxies and similar accounts are paid for by the customer if they choose to use them.',
+        'No. The ₦30,000 one-time payment covers all YT Automator features, installation and setup guidance, one month of free updates, and one month of free private community access. Optional third-party services, AI API usage, proxies and similar accounts are paid for by the customer if they choose to use them.',
     },
     {
       id: 'where-projects-saved',
@@ -344,9 +351,9 @@ export const SITE_CONFIG = {
     },
     {
       id: 'how-updates-work',
-      question: 'How do updates work?',
+      question: 'How do updates and the optional ₦5,000/month work?',
       answer:
-        'Customers receive updates through the private GitHub repository. The tool also includes an optional local updater after setup.',
+        'Your ₦30,000 one-time payment includes one month of free updates through the private GitHub repository and one month of free private community access. After the first month, ₦5,000/month is completely optional — there is no compulsory monthly payment. If you do not renew, you can keep using your existing version of YT Automator locally; you just will not receive new updates or private community access.',
     },
     {
       id: 'share-repo-access',
@@ -359,7 +366,7 @@ export const SITE_CONFIG = {
   support: {
     email: 'benedictpeter2008@gmail.com',
     whatsappLabel: 'Bene Mentorship Support',
-    whatsappUrl: 'https://wa.me/2340000000000',
+    whatsappUrl: 'https://wa.me/2349042149436',
   },
 } as const;
 

@@ -120,7 +120,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         }),
       });
 
-      const data = (await response.json()) as {
+      const rawText = await response.text();
+      let data: {
         ok?: boolean;
         mode?: 'paystack' | 'sandbox_preview';
         authorizationUrl?: string;
@@ -129,7 +130,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         customerEmail?: string;
         error?: string;
         fieldErrors?: Record<string, string>;
-      };
+      } = {};
+
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        setFormError(
+          `Checkout server returned an unexpected response (HTTP ${response.status}). Ensure your deployment includes the /api routes and PAYSTACK_SECRET_KEY.`
+        );
+        return;
+      }
 
       if (!response.ok || !data.ok) {
         if (data.fieldErrors) {
@@ -211,7 +221,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </span>
             <div>
               <p className="text-xs font-semibold text-[#FB923C]">
-                {SITE_CONFIG.brand.community} · One-Time Access
+                {SITE_CONFIG.brand.community} · {SITE_CONFIG.pricing.claimedLaunchSlots}/
+                {SITE_CONFIG.pricing.totalLaunchSlots} Launch Slots Taken
               </p>
               <h2 id="checkout-modal-title" className="mt-0.5 text-xl font-bold text-[#FBF4EB]">
                 {sandboxState ? 'Paystack Test Preview' : 'Get YT Automator'}
@@ -411,8 +422,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <p className="text-xs font-semibold text-[#9C8776]">Order Summary</p>
               <div className="mt-2.5 space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-2 text-[#D8C7B7]">
-                  <span>YT Automator · Bene Mentorship</span>
-                  <span className="font-mono-tabular font-medium text-[#FBF4EB]">
+                  <span>YT Automator · All features + 1 mo free updates &amp; community</span>
+                  <span className="font-mono-tabular shrink-0 font-medium text-[#FBF4EB]">
                     {priceFormatted}
                   </span>
                 </div>
@@ -422,6 +433,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     {priceFormatted}
                   </span>
                 </div>
+                <p className="pt-1 text-xs leading-relaxed text-[#9C8776]">
+                  Optional ₦5,000/month after the first month for new updates &amp; private
+                  community. No compulsory monthly payment.
+                </p>
               </div>
             </div>
 

@@ -172,11 +172,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </button>
           </div>
 
-          {/* Local Privacy & Ownership Trust Line */}
-          <p className="mt-4 inline-flex items-center justify-center gap-2 text-xs text-[#B8A392] sm:text-sm">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
-            <span>{hero.trustLine}</span>
-          </p>
+          {/* Local Privacy & Ownership Trust Line + Launch Slots */}
+          <div className="mt-4 flex flex-col items-center gap-1.5">
+            <p className="inline-flex items-center justify-center gap-2 text-xs text-[#B8A392] sm:text-sm">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
+              <span>{hero.trustLine}</span>
+            </p>
+            <p className="font-mono-tabular text-xs text-[#FDBA74]">
+              ₦30,000 for the first {SITE_CONFIG.pricing.totalLaunchSlots} people ·{' '}
+              {SITE_CONFIG.pricing.claimedLaunchSlots} of {SITE_CONFIG.pricing.totalLaunchSlots}{' '}
+              slots taken (
+              {SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots} left)
+            </p>
+          </div>
         </div>
 
         {/* Large Local Video-Editor / Studio Dashboard Mockup */}

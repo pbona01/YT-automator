@@ -53,14 +53,15 @@ export const TERMS_PAGE = {
       heading: 'What the customer receives',
       paragraphs: [
         'YT Automator is a local creator tool that helps users create and edit content from scripts, voice-overs, ideas, uploaded files and permitted references.',
-        'A purchase may include private GitHub repository access, installation guidance, community access and product updates made available through the repository.',
+        'The ₦30,000 one-time purchase includes access to all YT Automator features, installation and setup guidance, one month of free updates, and one month of free private community access.',
       ],
     },
     {
       number: '3',
-      heading: 'One-time payment',
+      heading: 'One-time payment & optional monthly renewal',
       paragraphs: [
-        'The listed payment (₦30,000 one-time payment) is a one-time payment for the access/package described at checkout.',
+        'The listed payment (₦30,000) is a one-time payment with no compulsory monthly payment.',
+        'After the first free month, a ₦5,000/month renewal is completely optional. If you choose not to renew, you can keep using your existing version of YT Automator—you simply will not receive new updates or private community access.',
         'Third-party costs are not included unless clearly stated. These can include Gemini API usage, AI services, proxy services, internet data, paid footage, paid music or other external subscriptions.',
       ],
     },
@@ -105,8 +106,8 @@ export const TERMS_PAGE = {
       number: '8',
       heading: 'Updates and changes',
       paragraphs: [
-        'Updates may be released through the private repository.',
-        'Updates are provided as available and may add, change or remove features where necessary for security, compatibility or product improvement.',
+        'Your one-time purchase includes one month of free updates released through the private repository. Continued updates after the first month are covered by the optional ₦5,000/month renewal.',
+        'Updates are provided as available and may add, change or remove features where necessary for security, compatibility or product improvement. If you do not renew after the first month, you may continue using your existing local version.',
         'Customers should keep their personal projects, API keys, cookies and custom styles local and backed up.',
       ],
     },

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  ExternalLink,
   Mail,
   MessageCircle,
   XCircle,
@@ -62,7 +63,20 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
           `/api/payment/verify?reference=${encodeURIComponent(reference)}`,
           { method: 'GET' }
         );
-        const data = (await res.json()) as VerifyResponse;
+        const rawText = await res.text();
+        let data: VerifyResponse;
+        try {
+          data = rawText
+            ? (JSON.parse(rawText) as VerifyResponse)
+            : { ok: false, verified: false, error: `Empty response (HTTP ${res.status}).` };
+        } catch {
+          data = {
+            ok: false,
+            verified: false,
+            reference,
+            error: `Verification server returned an unexpected response (HTTP ${res.status}). Please refresh or contact support with your reference.`,
+          };
+        }
         if (!cancelled) {
           setResult(data);
           if (data.verified && data.reference) {
@@ -221,21 +235,34 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
               <h2 className="text-base font-semibold text-[#FBF4EB]">What happens next</h2>
               <ol className="mt-4 space-y-3.5 text-sm leading-relaxed text-[#CBB7A4]">
                 <li>
-                  <strong className="text-[#FBF4EB]">1. Private GitHub repository invite:</strong>{' '}
+                  <strong className="text-[#FBF4EB]">1. Join the private community:</strong>{' '}
+                  Request access to Bene Mentorship on Whop using the link below (1 month of free
+                  private community access is included with your payment).
+                </li>
+                <li>
+                  <strong className="text-[#FBF4EB]">2. Private GitHub repository invite:</strong>{' '}
                   Your private repository invitation is sent to the GitHub username you submitted.
-                  Access is for your approved account only.
+                  Access is for your approved account only and includes 1 month of free updates.
                 </li>
                 <li>
-                  <strong className="text-[#FBF4EB]">2. Prepare your local environment:</strong>{' '}
-                  Make sure Python 3.12+, Node.js 20+, and FFmpeg are available on your Windows
-                  10/11 or macOS computer.
-                </li>
-                <li>
-                  <strong className="text-[#FBF4EB]">3. Install with your coding agent:</strong>{' '}
-                  Follow the detailed installation guide using Codex, Claude Code, Cursor, or
-                  another capable coding agent, then launch YT Automator on localhost.
+                  <strong className="text-[#FBF4EB]">3. Install locally with your coding agent:</strong>{' '}
+                  Make sure Python 3.12+, Node.js 20+, and FFmpeg are installed on your Windows
+                  10/11 or macOS computer, then follow the setup guide to run YT Automator on
+                  localhost.
                 </li>
               </ol>
+
+              <div className="mt-5">
+                <a
+                  href={SITE_CONFIG.brand.communityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-warm-sheen inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-5 text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C]"
+                >
+                  <span>Join Bene Mentorship Community</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             {/* Support Contact */}
