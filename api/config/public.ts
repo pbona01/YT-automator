@@ -1,20 +1,24 @@
-import type { ServerResponse } from 'node:http';
-import {
-  DEFAULT_SUPPORT_EMAIL,
-  DEFAULT_SUPPORT_WHATSAPP,
-  sendJson,
-  type VercelLikeRequest,
-} from '../_lib/paystack';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
-export default function handler(req: VercelLikeRequest, res: ServerResponse): void {
+const DEFAULT_SUPPORT_EMAIL = 'benedictpeter2008@gmail.com';
+const DEFAULT_SUPPORT_WHATSAPP = 'https://wa.me/2349042149436';
+
+export default function handler(req: IncomingMessage, res: ServerResponse): void {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'GET') {
-    sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+    res.statusCode = 405;
+    res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
     return;
   }
 
-  sendJson(res, 200, {
-    paystackConfigured: Boolean((process.env.PAYSTACK_SECRET_KEY || '').trim()),
-    supportEmail: (process.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL).trim(),
-    supportWhatsapp: (process.env.SUPPORT_WHATSAPP || DEFAULT_SUPPORT_WHATSAPP).trim(),
-  });
+  res.statusCode = 200;
+  res.end(
+    JSON.stringify({
+      paystackConfigured: Boolean((process.env.PAYSTACK_SECRET_KEY || '').trim()),
+      supportEmail: (process.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL).trim(),
+      supportWhatsapp: (process.env.SUPPORT_WHATSAPP || DEFAULT_SUPPORT_WHATSAPP).trim(),
+    })
+  );
 }
