@@ -1,6 +1,6 @@
 {
   "name": "YT Automator",
-  "description": "Local AI-assisted video creation software for turning scripts, voice-overs, ideas, and permitted references into YouTube videos, Shorts, clips, visual storyboards, and motion content.",
+  "description": "Local video automation software that runs on your computer. Turn scripts, voice-overs, and ideas into YouTube videos and Shorts — ₦30,000 one-time payment.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

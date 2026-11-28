@@ -204,13 +204,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-3 backdrop-blur-md sm:p-6"
       onClick={() => {
         if (!submitting && !sandboxProcessing) onClose();
       }}
     >
       <div
-        className="relative my-auto max-h-[90vh] w-full max-w-[540px] overflow-y-auto rounded-2xl border border-[#F5D6B8]/14 bg-[#16100C] p-6 shadow-[0_28px_100px_rgba(0,0,0,0.9)] sm:p-7"
+        className="relative my-auto max-h-[92dvh] w-full max-w-[540px] overflow-y-auto rounded-2xl border border-[#F5D6B8]/14 bg-[#16100C] p-5 shadow-[0_28px_100px_rgba(0,0,0,0.9)] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -332,7 +332,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: '' }));
                 }}
                 placeholder="e.g. Tunde Adebayo"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-sm text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25"
+                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
               />
               {fieldErrors.fullName && (
                 <p className="mt-1 text-xs text-red-400">{fieldErrors.fullName}</p>
@@ -354,7 +354,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
                   }}
                   placeholder="you@example.com"
-                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-sm text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
                 />
                 {fieldErrors.email && (
                   <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>
@@ -375,7 +375,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     if (fieldErrors.whatsapp) setFieldErrors((p) => ({ ...p, whatsapp: '' }));
                   }}
                   placeholder="+234 801 234 5678"
-                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-sm text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
                 />
                 {fieldErrors.whatsapp && (
                   <p className="mt-1 text-xs text-red-400">{fieldErrors.whatsapp}</p>
@@ -384,7 +384,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             <div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="checkout-github" className="block text-xs font-medium text-[#D8C7B7]">
                   GitHub username (for private repository access)
                 </label>
@@ -392,7 +392,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   href="https://github.com/signup"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
                 >
                   <span>Create free GitHub</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -410,7 +410,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   }
                 }}
                 placeholder="your-github-username"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-sm text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25"
+                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
               />
               {fieldErrors.githubUsername && (
                 <p className="mt-1 text-xs text-red-400">{fieldErrors.githubUsername}</p>

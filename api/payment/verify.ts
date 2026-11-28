@@ -170,17 +170,18 @@ export default async function handler(
     const paidDate = tx.paid_at || new Date().toISOString();
     const amountPaidNgn = Math.round((tx.amount || EXPECTED_AMOUNT_KOBO) / 100);
 
-    const webhookUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
-    const webhookSecret = (process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || '').trim();
+    const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
+    const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+    const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
     if (webhookUrl && webhookSecret && webhookUrl.startsWith('https://')) {
       try {
-        await fetch(webhookUrl, {
+        const sheetRes = await fetch(webhookUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: {
-            'Content-Type': 'application/json',
-            'X-Webhook-Secret': webhookSecret,
+            'Content-Type': 'text/plain;charset=utf-8',
           },
-          signal: AbortSignal.timeout(6000),
+          signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
             secret: webhookSecret,
             action: 'mark_paid',
@@ -202,8 +203,24 @@ export default async function handler(
             },
           }),
         });
-      } catch {
-        // Paystack webhook also syncs paid orders idempotently
+        const sheetText = await sheetRes.text();
+        if (!sheetRes.ok || sheetText.trim().startsWith('<')) {
+          console.error('[Sheets] mark_paid failed:', sheetRes.status, sheetText.slice(0, 250));
+        } else {
+          try {
+            const parsed = JSON.parse(sheetText) as { ok?: boolean; error?: string };
+            if (parsed.ok === false) {
+              console.error('[Sheets] Apps Script rejected mark_paid:', parsed.error || sheetText);
+            }
+          } catch {
+            // Non-JSON plain response
+          }
+        }
+      } catch (err) {
+        console.error(
+          '[Sheets] mark_paid network/timeout error:',
+          err instanceof Error ? err.message : String(err)
+        );
       }
     }
 

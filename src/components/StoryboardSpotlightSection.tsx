@@ -53,15 +53,18 @@ export const StoryboardSpotlightSection: React.FC = () => {
         </div>
 
         {/* Before / Middle / After 3-Stage Real Proof Layout */}
-        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
           {stages.map((stage, idx) => {
             const Icon = stageIcons[idx] || Film;
             const isMiddle = idx === 1;
+            const isLast = idx === stages.length - 1;
 
             return (
               <div
                 key={stage.id}
-                className="relative flex flex-col rounded-2xl border border-[#F5D6B8]/12 bg-[#17110D] p-6 sm:p-7"
+                className={`relative flex flex-col rounded-2xl border border-[#F5D6B8]/12 bg-[#17110D] p-5 sm:p-7 ${
+                  isLast ? 'md:col-span-2 lg:col-span-1' : ''
+                }`}
               >
                 {/* Stage Header (consistent desktop baseline so all 3 frames align) */}
                 <div className="lg:min-h-[158px]">

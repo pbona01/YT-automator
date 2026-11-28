@@ -130,17 +130,18 @@ export default async function handler(
     const paidDate = tx.paid_at || new Date().toISOString();
     const amountPaidNgn = Math.round((tx.amount || EXPECTED_AMOUNT_KOBO) / 100);
 
-    const webhookUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
-    const webhookSecret = (process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || '').trim();
+    const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
+    const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+    const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
 
     if (webhookUrl && webhookSecret && webhookUrl.startsWith('https://')) {
       const sheetRes = await fetch(webhookUrl, {
         method: 'POST',
+        redirect: 'follow',
         headers: {
-          'Content-Type': 'application/json',
-          'X-Webhook-Secret': webhookSecret,
+          'Content-Type': 'text/plain;charset=utf-8',
         },
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           secret: webhookSecret,
           action: 'mark_paid',
@@ -163,7 +164,22 @@ export default async function handler(
         }),
       });
 
-      if (!sheetRes.ok) {
+      const sheetText = await sheetRes.text();
+      let sheetRejected = !sheetRes.ok || sheetText.trim().startsWith('<');
+      if (!sheetRejected) {
+        try {
+          const parsed = JSON.parse(sheetText) as { ok?: boolean; error?: string };
+          if (parsed.ok === false) {
+            sheetRejected = true;
+            console.error('[Sheets] Webhook rejected mark_paid:', parsed.error || sheetText);
+          }
+        } catch {
+          // Accept non-JSON 200 echo
+        }
+      }
+
+      if (sheetRejected) {
+        console.error('[Sheets] Webhook sync failed:', sheetRes.status, sheetText.slice(0, 250));
         sendJson(res, 500, {
           ok: false,
           error: 'Failed to persist paid record to Google Sheets; retry requested.',

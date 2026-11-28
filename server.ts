@@ -44,8 +44,9 @@ async function syncOrderToGoogleSheets(
   action: 'upsert_pending' | 'mark_paid' | 'update_email_status',
   record: CustomerOrderRecord
 ): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
-  const webhookUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
-  const webhookSecret = (process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || '').trim();
+  const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
+  const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+  const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
 
   if (!webhookUrl || !webhookSecret) {
     record.sheetSyncStatus = 'Unconfigured';
@@ -87,23 +88,26 @@ async function syncOrderToGoogleSheets(
   try {
     const response = await fetch(parsedUrl.toString(), {
       method: 'POST',
+      redirect: 'follow',
       headers: {
-        'Content-Type': 'application/json',
-        'X-Webhook-Secret': webhookSecret,
+        'Content-Type': 'text/plain;charset=utf-8',
       },
+      signal: AbortSignal.timeout(12000),
       body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
+    const resultText = await response.text();
+    if (!response.ok || resultText.trim().startsWith('<')) {
       record.sheetSyncStatus = 'Pending Retry';
+      console.error(`[Sheets] ${action} failed (HTTP ${response.status}):`, resultText.slice(0, 250));
       return { ok: false, error: `Sheets webhook returned HTTP ${response.status}` };
     }
 
-    const resultText = await response.text();
     try {
       const parsed = JSON.parse(resultText) as { ok?: boolean; error?: string };
       if (parsed.ok === false) {
         record.sheetSyncStatus = 'Pending Retry';
+        console.error(`[Sheets] Apps Script rejected ${action}:`, parsed.error || resultText);
         return { ok: false, error: parsed.error || 'Apps Script rejected write.' };
       }
     } catch {
@@ -114,6 +118,7 @@ async function syncOrderToGoogleSheets(
     return { ok: true };
   } catch (err) {
     record.sheetSyncStatus = 'Pending Retry';
+    console.error(`[Sheets] ${action} error:`, err instanceof Error ? err.message : String(err));
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Network failure contacting Google Sheets.',

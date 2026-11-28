@@ -2,15 +2,16 @@
  * YT Automator — Google Sheets Customer Management Web App (Google Apps Script)
  *
  * Setup instructions:
- * 1. Open a private Google Sheet and create a sheet tab named "Customers".
- * 2. Go to Extensions -> Apps Script and paste this entire file into Code.gs.
- * 3. Go to Project Settings -> Script Properties and add:
+ * 1. Open your Google Sheet -> Extensions -> Apps Script and paste this entire file into Code.gs.
+ * 2. Go to Project Settings -> Script Properties and add:
  *      Key:   WEBHOOK_SECRET
- *      Value: <a strong random 32+ character string matching GOOGLE_SHEETS_WEBHOOK_SECRET>
- * 4. Click Deploy -> New deployment -> Web app:
+ *      Value: <exact same string as GOOGLE_SHEETS_WEBHOOK_SECRET in Vercel>
+ *    (Optional: if you created a standalone script instead of opening Extensions -> Apps Script
+ *     from inside your Sheet, also add Script Property SPREADSHEET_ID with your Sheet's ID.)
+ * 3. Click Deploy -> New deployment (or Manage deployments -> Edit -> New version) -> Web app:
  *      - Execute as: Me
- *      - Who has access: Anyone (requests without the exact WEBHOOK_SECRET are rejected)
- * 5. Copy the Web App URL into GOOGLE_SHEETS_WEBHOOK_URL in your server environment variables.
+ *      - Who has access: Anyone
+ * 4. Copy the Web App URL (ending in /exec) into GOOGLE_SHEETS_WEBHOOK_URL in Vercel and redeploy.
  */
 
 const SHEET_NAME = 'Customers';
@@ -44,7 +45,20 @@ function sanitizeText(value) {
 }
 
 function getOrCreateSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    const spreadsheetId = String(props.getProperty('SPREADSHEET_ID') || '').trim();
+    if (spreadsheetId) {
+      ss = SpreadsheetApp.openById(spreadsheetId);
+    }
+  }
+  if (!ss) {
+    throw new Error(
+      'No active spreadsheet found. Open Extensions -> Apps Script from inside your Google Sheet, or set SPREADSHEET_ID in Script Properties.'
+    );
+  }
+
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
@@ -87,24 +101,29 @@ function jsonResponse(obj) {
 }
 
 function doGet() {
-  return jsonResponse({ ok: false, error: 'Unauthorized' });
+  return jsonResponse({ ok: true, service: 'yt-automator-sheets-webhook' });
 }
 
 function doPost(e) {
-  const expectedSecret = PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET');
+  const expectedSecret = String(
+    PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET') || ''
+  ).trim();
   if (!expectedSecret) {
     return jsonResponse({ ok: false, error: 'WEBHOOK_SECRET not configured in Script Properties.' });
   }
 
   let body;
   try {
-    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const rawContents =
+      (e && e.postData && e.postData.contents) || (e && e.parameter && e.parameter.payload) || '{}';
+    body = JSON.parse(rawContents);
   } catch (err) {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload.' });
   }
 
-  if (!constantTimeEquals(String(body.secret || ''), String(expectedSecret))) {
-    return jsonResponse({ ok: false, error: 'Unauthorized request.' });
+  const providedSecret = String(body.secret || '').trim();
+  if (!constantTimeEquals(providedSecret, expectedSecret)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized request: secret mismatch.' });
   }
 
   const action = String(body.action || '');
@@ -135,8 +154,8 @@ function doPost(e) {
         sanitizeText(rec.paymentStatus || 'Pending'),
         sanitizeText(rec.paymentDate || ''),
         sanitizeText(rec.githubInvitationStatus || 'Pending Manual Invite'),
-        sanitizeText(rec.communityAccessStatus || 'Pending Bene Mentorship Onboarding'),
-        sanitizeText(rec.paymentType || 'One-Time Payment'),
+        sanitizeText(rec.communityAccessStatus || 'Pending Bene Mentorship Onboarding (1 Month Free)'),
+        sanitizeText(rec.paymentType || 'One-Time Payment (Optional ₦5,000/mo after month 1)'),
         sanitizeText(rec.notes || ''),
       ];
       sheet.appendRow(rowValues);
@@ -144,6 +163,7 @@ function doPost(e) {
       const appendedRow = sheet.getLastRow();
       sheet.getRange(appendedRow, 1, 1, 6).setNumberFormat('@');
       sheet.getRange(appendedRow, 14, 1, 1).setNumberFormat('@');
+      SpreadsheetApp.flush();
       return jsonResponse({ ok: true, operation: 'inserted', row: appendedRow });
     }
 
@@ -160,6 +180,7 @@ function doPost(e) {
       sheet.getRange(existingRowIndex, 8).setValue(updatedAmountPaid);
       sheet.getRange(existingRowIndex, 9).setValue('Paid');
       sheet.getRange(existingRowIndex, 10).setValue(updatedPaymentDate);
+      SpreadsheetApp.flush();
 
       return jsonResponse({
         ok: true,

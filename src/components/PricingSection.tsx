@@ -40,7 +40,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
         </div>
 
         {/* Single Pricing Card */}
-        <div className="relative mx-auto mt-14 max-w-[540px] overflow-hidden rounded-2xl border border-[#F97316]/30 bg-[#17110D] p-8 shadow-[0_32px_90px_rgba(0,0,0,0.8)] sm:p-11">
+        <div className="relative mx-auto mt-12 max-w-[540px] overflow-hidden rounded-2xl border border-[#F97316]/30 bg-[#17110D] p-6 shadow-[0_32px_90px_rgba(0,0,0,0.8)] sm:mt-14 sm:p-10">
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F97316]/70 to-transparent"
             aria-hidden="true"
@@ -59,9 +59,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
           </div>
 
           {/* One-Time Price */}
-          <div className="mt-8">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono-tabular text-5xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-6xl">
+          <div className="mt-7 sm:mt-8">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-mono-tabular text-4xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-6xl">
                 {priceFormatted}
               </span>
               <span className="text-sm font-medium text-[#FDBA74]">
@@ -153,10 +153,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
           <button
             type="button"
             onClick={onOpenCheckout}
-            className="btn-warm-sheen mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-6 text-[15px] font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] cursor-pointer"
+            className="btn-warm-sheen mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-5 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:px-6 sm:text-[15px] cursor-pointer"
           >
             <span>{pricing.ctaLabel}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </button>
 
           <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-[#9C8776]">

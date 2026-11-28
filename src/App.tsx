@@ -27,7 +27,7 @@ interface RouteState {
   reference: string | null;
 }
 
-const DEFAULT_DOCUMENT_TITLE = 'YT Automator — Turn ideas into videos people watch.';
+const DEFAULT_DOCUMENT_TITLE = 'YT Automator — Local Video Automation (₦30,000 One-Time)';
 
 function readCurrentRoute(): RouteState {
   if (typeof window === 'undefined') {
@@ -101,7 +101,24 @@ export default function App() {
     } else {
       document.title = DEFAULT_DOCUMENT_TITLE;
     }
-  }, [policySlug]);
+
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.setAttribute('content', canonicalUrl);
+  }, [policySlug, route.pathname]);
 
   const navigateTo = useCallback((url: string) => {
     window.history.pushState({}, '', url);

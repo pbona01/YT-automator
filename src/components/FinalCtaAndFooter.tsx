@@ -67,10 +67,10 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <button
               type="button"
               onClick={onOpenCheckout}
-              className="btn-warm-sheen inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-8 text-[15px] font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] cursor-pointer"
+              className="btn-warm-sheen inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-5 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:px-8 sm:text-[15px] cursor-pointer"
             >
               <span>{SITE_CONFIG.pricing.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
           <p className="mt-4 text-xs text-[#9C8776] sm:text-sm">
@@ -149,9 +149,9 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
         </div>
       </footer>
 
-      {/* Compact Sticky Mobile CTA (<= 64px height, < 8% viewport) */}
+      {/* Compact Sticky Mobile CTA with safe-area clearance */}
       {showStickyMobileCta && (
-        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-4 py-2.5 backdrop-blur-lg md:hidden">
+        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs font-medium text-[#CBB7A4]">

@@ -168,18 +168,30 @@ export default async function handler(
       .map(([k, v]) => `${k}=${v}`)
       .join('; ');
 
-    // Best-effort pending row sync to Google Sheets (non-blocking with 5s timeout)
-    const webhookUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim();
-    const webhookSecret = (process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || '').trim();
-    if (webhookUrl && webhookSecret && webhookUrl.startsWith('https://')) {
+    const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
+    const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+    const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
+
+    const syncPendingToSheets = async (): Promise<void> => {
+      if (!webhookUrl || !webhookSecret) {
+        console.warn(
+          '[Sheets] Skipped upsert_pending: GOOGLE_SHEETS_WEBHOOK_URL or GOOGLE_SHEETS_WEBHOOK_SECRET is missing in Vercel env vars.'
+        );
+        return;
+      }
+      if (!webhookUrl.startsWith('https://')) {
+        console.error('[Sheets] Invalid GOOGLE_SHEETS_WEBHOOK_URL: must start with https://');
+        return;
+      }
+
       try {
-        await fetch(webhookUrl, {
+        const sheetRes = await fetch(webhookUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: {
-            'Content-Type': 'application/json',
-            'X-Webhook-Secret': webhookSecret,
+            'Content-Type': 'text/plain;charset=utf-8',
           },
-          signal: AbortSignal.timeout(5000),
+          signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
             secret: webhookSecret,
             action: 'upsert_pending',
@@ -201,32 +213,61 @@ export default async function handler(
             },
           }),
         });
-      } catch {
-        // Never block Paystack checkout if Google Sheets is temporarily slow or unreachable
-      }
-    }
 
-    const paystackRes = await fetch('https://api.paystack.co/transaction/initialize', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${paystackSecretKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        amount: EXPECTED_AMOUNT_KOBO,
-        currency: EXPECTED_CURRENCY,
-        reference,
-        callback_url: callbackUrl,
-        metadata: {
-          fullName,
-          whatsapp,
-          githubUsername: githubRaw,
-          utm,
-          product: 'YT Automator — ₦30,000 One-Time Payment (+ 1 Month Free Updates & Community)',
+        const sheetText = await sheetRes.text();
+        if (!sheetRes.ok) {
+          console.error(`[Sheets] HTTP ${sheetRes.status} on upsert_pending:`, sheetText.slice(0, 300));
+          return;
+        }
+        if (sheetText.trim().startsWith('<')) {
+          console.error(
+            '[Sheets] Apps Script returned an HTML page instead of JSON. In Apps Script -> Deploy -> Manage deployments -> Edit, set "Who has access" to "Anyone" and deploy a new version.'
+          );
+          return;
+        }
+        try {
+          const parsed = JSON.parse(sheetText) as { ok?: boolean; error?: string; operation?: string; row?: number };
+          if (parsed.ok === false) {
+            console.error('[Sheets] Apps Script rejected upsert_pending:', parsed.error || sheetText);
+          } else {
+            console.log(`[Sheets] upsert_pending succeeded (${parsed.operation || 'ok'}, row ${parsed.row ?? '?'}):`, reference);
+          }
+        } catch {
+          console.warn('[Sheets] Unexpected non-JSON Apps Script response:', sheetText.slice(0, 200));
+        }
+      } catch (err) {
+        console.error(
+          '[Sheets] Network/timeout error on upsert_pending:',
+          err instanceof Error ? err.message : String(err)
+        );
+      }
+    };
+
+    const callPaystackInit = async () =>
+      fetch('https://api.paystack.co/transaction/initialize', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${paystackSecretKey}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
+        body: JSON.stringify({
+          email,
+          amount: EXPECTED_AMOUNT_KOBO,
+          currency: EXPECTED_CURRENCY,
+          reference,
+          callback_url: callbackUrl,
+          metadata: {
+            fullName,
+            whatsapp,
+            githubUsername: githubRaw,
+            utm,
+            product: 'YT Automator — ₦30,000 One-Time Payment (+ 1 Month Free Updates & Community)',
+          },
+        }),
+      });
+
+    // Run Google Sheets pending-row write and Paystack initialization concurrently so Apps Script cold starts complete before redirect
+    const [, paystackRes] = await Promise.all([syncPendingToSheets(), callPaystackInit()]);
 
     const paystackText = await paystackRes.text();
     let data: {

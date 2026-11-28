@@ -49,7 +49,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#090706] pb-24 sm:pb-32"
+      className="relative overflow-hidden bg-[#090706] pb-16 sm:pb-24 lg:pb-32"
     >
       {/* Subtle warm grid texture & soft burnt-orange studio ambient glow */}
       <div
@@ -205,14 +205,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <div className="relative overflow-hidden rounded-2xl border border-[#F5D6B8]/14 bg-[#120D0A] shadow-[0_32px_100px_rgba(0,0,0,0.85)]">
             {/* Native Localhost Studio Window Titlebar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F5D6B8]/10 bg-[#18110D] px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5D6B8]/10 bg-[#18110D] px-4 py-3 sm:gap-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#3A2A20]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#4E382A]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C]/80" />
                 </div>
-                <span className="font-mono-tabular text-xs text-[#B8A392]">
+                <span className="font-mono-tabular truncate text-xs text-[#B8A392]">
                   localhost:3000 · YT Automator Workspace
                 </span>
               </div>
@@ -360,8 +360,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                   <div className="mt-3.5 space-y-2.5" aria-hidden="true">
                     <div className="grid grid-cols-12 items-center gap-2">
-                      <span className="col-span-2 text-[11px] text-[#9C8776]">Scenes</span>
-                      <div className="col-span-10 grid grid-cols-10 gap-1.5">
+                      <span className="col-span-3 truncate text-[11px] text-[#9C8776] sm:col-span-2">
+                        Scenes
+                      </span>
+                      <div className="col-span-9 grid grid-cols-10 gap-1.5 sm:col-span-10">
                         <div className="col-span-3 h-5 rounded bg-[#EA580C]/40 ring-1 ring-[#FB923C]/40" />
                         <div className="col-span-4 h-5 rounded bg-[#9A3412]/50 ring-1 ring-[#F97316]/25" />
                         <div className="col-span-3 h-5 rounded bg-[#C2410C]/45 ring-1 ring-[#FB923C]/30" />
@@ -369,15 +371,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </div>
 
                     <div className="grid grid-cols-12 items-center gap-2">
-                      <span className="col-span-2 text-[11px] text-[#9C8776]">Voice-over</span>
-                      <div className="col-span-10 h-4 rounded bg-[#2A1D15] p-0.5">
+                      <span className="col-span-3 truncate text-[11px] text-[#9C8776] sm:col-span-2">
+                        Voice-over
+                      </span>
+                      <div className="col-span-9 h-4 rounded bg-[#2A1D15] p-0.5 sm:col-span-10">
                         <div className="h-full w-4/5 rounded-sm bg-gradient-to-r from-[#F97316]/65 via-[#D97706]/55 to-[#EA580C]/65" />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-12 items-center gap-2">
-                      <span className="col-span-2 text-[11px] text-[#9C8776]">Captions</span>
-                      <div className="col-span-10 grid grid-cols-12 gap-1.5">
+                      <span className="col-span-3 truncate text-[11px] text-[#9C8776] sm:col-span-2">
+                        Captions
+                      </span>
+                      <div className="col-span-9 grid grid-cols-12 gap-1.5 sm:col-span-10">
                         <div className="col-span-3 h-3 rounded-sm bg-[#F5D6B8]/20" />
                         <div className="col-span-2 h-3 rounded-sm bg-[#F5D6B8]/25" />
                         <div className="col-span-4 h-3 rounded-sm bg-[#F5D6B8]/20" />
