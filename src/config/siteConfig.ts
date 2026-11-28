@@ -83,10 +83,14 @@ export const SITE_CONFIG = {
     secondaryCta: 'See what it creates',
     trustLine:
       'Runs locally on your computer. Your projects and personal files stay with you.',
-    placeholders: {
-      main: '[ADD MAIN PRODUCT PREVIEW]',
-      shorts: '[ADD SHORTS PREVIEW]',
-      storyboard: '[ADD VISUAL STORYBOARD PREVIEW]',
+    media: {
+      workspaceScreenshot: '/assets/aistudio/image_ef011d67.png',
+      styleReapingImage: '/assets/aistudio/image_fcf61c16.png',
+      workingVideoImage: '/assets/aistudio/image_4ca10dfa.png',
+      reelVideo: '/assets/aistudio/reel_14a927f7.mp4',
+      reelPoster: '/assets/aistudio/reel_poster.jpg',
+      trueCrimeVideo: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
+      trueCrimePoster: '/assets/aistudio/true_crime_poster.jpg',
     },
   },
 
@@ -179,32 +183,51 @@ export const SITE_CONFIG = {
       'Upload your narration or paste your script. YT Automator automatically divides it into scenes, creates image directions and generates the visuals using your own Gemini account. You preview the scenes, regenerate anything you dislike, then continue to synchronize visuals with the narration and render the final MP4.',
     stages: [
       {
-        id: 'input',
+        id: 'style-reaping',
         step: 'Stage 01',
-        title: 'Voice-over or Script',
-        summary: 'Drop in your recorded narration or paste a script to map scene beats and timing.',
-        placeholderLabel: '[ADD VOICE-OVER UPLOAD SCREENSHOT]',
-        caption: 'Audio timeline & automatic narration segmentation',
+        title: 'Style Reaping & Direction',
+        summary:
+          'Study a permitted reference’s pacing, title cards, and scene rhythm to build an original reusable style without copying.',
+        mediaType: 'image' as const,
+        mediaSrc: '/assets/aistudio/image_fcf61c16.png',
+        mediaAlt:
+          'YT Automator Style Reaping comparison showing reference framing on the left and original Iron Chronicle style scenes on the right',
+        caption: 'Reference pacing vs. original style clone (click to zoom)',
       },
       {
         id: 'scenes',
         step: 'Stage 02',
         title: 'Automatic scenes + generated visuals',
         summary:
-          'Review every generated scene visual, adjust direction notes, or regenerate any frame before rendering.',
-        placeholderLabel: '[ADD GENERATED STORYBOARD PREVIEW]',
-        caption: 'Approve each frame or regenerate individual scenes with your Gemini key',
+          'YT Automator maps every scene frame-by-frame so you can inspect visual continuity or regenerate any frame before rendering.',
+        mediaType: 'image' as const,
+        mediaSrc: '/assets/aistudio/image_4ca10dfa.png',
+        mediaAlt:
+          'YT Automator working on The Iron Chronicle video showing the full generated storyboard scene sheet',
+        caption: 'Full storyboard scene sheet generated for review (click to zoom)',
       },
       {
         id: 'export',
         step: 'Stage 03',
         title: 'Reviewed MP4 export',
         summary:
-          'Synchronize approved scenes, captions, and pacing with your narration and render locally.',
-        placeholderLabel: '[ADD FINAL VIDEO PREVIEW]',
-        caption: 'Synchronized local MP4 export + project files',
+          'Once scenes are approved, synchronize visuals, captions, motion, and voice-over timing into a finished local MP4.',
+        mediaType: 'video' as const,
+        mediaSrc: '/assets/aistudio/reel_14a927f7.mp4',
+        posterSrc: '/assets/aistudio/reel_poster.jpg',
+        mediaAlt: 'Finished animated video review rendered with YT Automator: The Iron Chronicle',
+        caption: 'Actual video review rendered with YT Automator (0:26 MP4)',
       },
     ],
+    featuredShowcase: {
+      eyebrow: 'Full Documentary Output · Made with YT Automator',
+      title: 'Flight 305 — True Crime Showcase',
+      description:
+        'A complete 1-minute true crime documentary edit built with YT Automator: archival document motion graphics, scene transitions, synchronized narration, sound design pacing, and clean captions.',
+      videoSrc: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
+      posterSrc: '/assets/aistudio/true_crime_poster.jpg',
+      durationLabel: '01:09 · 720p Web Preview',
+    },
   },
 
   creatorControl: {

@@ -2,17 +2,18 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  Expand,
   Film,
-  Image as ImageIcon,
   Layers,
   Menu,
+  Palette,
   Play,
   ShieldCheck,
   SlidersHorizontal,
-  Smartphone,
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
+import { MediaLightbox } from '@/src/components/MediaLightbox';
 import { SITE_CONFIG } from '@/src/config/siteConfig';
 import { cn } from '@/src/lib/utils';
 
@@ -21,12 +22,12 @@ interface HeroSectionProps {
   onSeeWhatItCreates: () => void;
 }
 
-type StudioFocusTab = 'main' | 'shorts' | 'storyboard';
+type StudioFocusTab = 'main' | 'showcase' | 'style';
 
 const STUDIO_TABS: { id: StudioFocusTab; label: string; meta: string }[] = [
-  { id: 'main', label: 'Main Studio', meta: '16:9 YouTube Timeline' },
-  { id: 'shorts', label: 'Shorts Studio', meta: '9:16 Vertical Framing' },
-  { id: 'storyboard', label: 'Visual Storyboard', meta: 'Scene Review & Sync' },
+  { id: 'main', label: 'Workspace UI', meta: 'Actual Local App' },
+  { id: 'showcase', label: 'True Crime Video', meta: '01:09 Real Export' },
+  { id: 'style', label: 'Style Reaping', meta: 'Reference vs. Original' },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -35,8 +36,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeStudio, setActiveStudio] = useState<StudioFocusTab>('main');
+  const [lightboxMedia, setLightboxMedia] = useState<{
+    src: string;
+    alt: string;
+    title: string;
+    caption: string;
+  } | null>(null);
 
   const { hero } = SITE_CONFIG;
+  const { media } = hero;
 
   return (
     <section
@@ -213,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div
                 role="tablist"
                 aria-label="Preview studio focus"
-                className="flex items-center gap-1 rounded-lg border border-[#F5D6B8]/10 bg-[#0E0A08] p-1"
+                className="flex w-full items-center justify-between gap-1 rounded-lg border border-[#F5D6B8]/10 bg-[#0E0A08] p-1 sm:w-auto sm:justify-start"
               >
                 {STUDIO_TABS.map((tab) => {
                   const isActive = activeStudio === tab.id;
@@ -225,7 +233,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       aria-selected={isActive}
                       onClick={() => setActiveStudio(tab.id)}
                       className={cn(
-                        'whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer',
+                        'flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors duration-150 sm:flex-initial sm:px-3 sm:text-xs cursor-pointer',
                         isActive
                           ? 'bg-[#EA580C] text-[#FFF9F4]'
                           : 'text-[#B8A392] hover:text-[#FBF4EB]'
@@ -238,38 +246,101 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Studio Main Body: 12-Col Editor Grid with ALL 3 Preview Placeholders Visible */}
+            {/* Studio Main Body: 12-Col Real Product Showcase */}
             <div className="grid grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-12">
-              {/* Primary 16:9 Main Product Preview + Review Timeline */}
+              {/* Primary 16:9 Interactive Preview Stage */}
               <div className="flex flex-col gap-4 lg:col-span-8">
-                <div
-                  className={cn(
-                    'relative flex aspect-[16/9] lg:aspect-[16/8.6] flex-col items-center justify-center overflow-hidden rounded-xl border bg-gradient-to-br from-[#1C140E] via-[#120C09] to-[#0B0806] p-6 pb-12 text-center transition-colors duration-200',
-                    activeStudio === 'main'
-                      ? 'border-[#F97316]/60 ring-1 ring-[#F97316]/25'
-                      : 'border-[#F5D6B8]/12'
+                <div className="relative overflow-hidden rounded-xl border border-[#F97316]/40 bg-[#0A0706] ring-1 ring-[#F97316]/15">
+                  {activeStudio === 'main' && (
+                    <div className="relative aspect-[16/9] w-full bg-[#090706]">
+                      <img
+                        src={media.workspaceScreenshot}
+                        alt="YT Automator local workspace showing Presets, Visual Storyboard, Motion Design Lab, and pixel fox guide"
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxMedia({
+                            src: media.workspaceScreenshot,
+                            alt: 'YT Automator local workspace interface',
+                            title: 'YT Automator Local Workspace',
+                            caption:
+                              'Runs locally on your computer with Presets, Visual Storyboard, Motion Design Lab, and built-in tab guides.',
+                          })
+                        }
+                        aria-label="Inspect full-size workspace screenshot"
+                        className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-[#F5D6B8]/20 bg-[#090706]/85 px-2.5 py-1.5 text-xs font-medium text-[#FBF4EB] backdrop-blur-sm transition-colors hover:border-[#F97316]/60 hover:text-[#FDBA74] cursor-pointer"
+                      >
+                        <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Zoom</span>
+                      </button>
+                    </div>
                   )}
-                >
-                  <div
-                    className="pointer-events-none absolute inset-0 bg-studio-grid opacity-45"
-                    aria-hidden="true"
-                  />
-                  <div className="relative z-10 flex flex-col items-center">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#F97316]/30 bg-[#EA580C]/15 text-[#FB923C]">
-                      <Film className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <p className="font-mono-tabular mt-4 text-sm font-semibold tracking-wide text-[#FBF4EB] sm:text-base">
-                      {hero.placeholders.main}
-                    </p>
-                    <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#B8A392]">
-                      Main YouTube editor canvas — script plan, clip sourcing, captions, and
-                      local MP4 preview window.
-                    </p>
-                  </div>
 
-                  {/* Subtle Bottom Preview HUD Bar */}
-                  <div className="absolute right-4 bottom-3.5 left-4 flex items-center justify-between border-t border-[#F5D6B8]/10 pt-2.5 text-[11px] text-[#9C8776]">
-                    <span className="font-mono-tabular">00:01:14 / 00:08:42</span>
+                  {activeStudio === 'showcase' && (
+                    <div className="relative aspect-[16/9] w-full bg-black">
+                      <video
+                        key="hero-true-crime-video"
+                        src={media.trueCrimeVideo}
+                        poster={media.trueCrimePoster}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  )}
+
+                  {activeStudio === 'style' && (
+                    <div className="relative aspect-[16/9] w-full bg-[#0B0807]">
+                      <img
+                        src={media.styleReapingImage}
+                        alt="YT Automator Style Reaping comparison showing reference scenes vs original style output"
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxMedia({
+                            src: media.styleReapingImage,
+                            alt: 'YT Automator Style Reaping side-by-side comparison',
+                            title: 'Style Reaping — Reference vs. Original Direction',
+                            caption:
+                              'Studies permitted reference pacing, framing, and title timing to generate a reusable original style without copying.',
+                          })
+                        }
+                        aria-label="Inspect full-size Style Reaping comparison"
+                        className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-[#F5D6B8]/20 bg-[#090706]/85 px-2.5 py-1.5 text-xs font-medium text-[#FBF4EB] backdrop-blur-sm transition-colors hover:border-[#F97316]/60 hover:text-[#FDBA74] cursor-pointer"
+                      >
+                        <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Full Comparison</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Bottom Preview Caption Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F5D6B8]/10 bg-[#140E0A] px-4 py-2.5 text-[11px] text-[#B8A392]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#FBF4EB]">
+                      {activeStudio === 'main' && (
+                        <>
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
+                          <span>Actual YT Automator Workspace UI</span>
+                        </>
+                      )}
+                      {activeStudio === 'showcase' && (
+                        <>
+                          <Film className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
+                          <span>Flight 305 — True Crime Documentary (Made with YT Automator)</span>
+                        </>
+                      )}
+                      {activeStudio === 'style' && (
+                        <>
+                          <Palette className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
+                          <span>Style Reaping — Reference Study vs. Original Output</span>
+                        </>
+                      )}
+                    </span>
                     <span className="inline-flex items-center gap-1.5 text-[#FDBA74]">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Preview &amp; approve visuals before final render</span>
@@ -279,12 +350,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                 {/* Authentic Multi-Track Editor Timeline */}
                 <div className="rounded-xl border border-[#F5D6B8]/10 bg-[#0D0907] p-4">
-                  <div className="flex items-center justify-between text-[11px] text-[#9C8776]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9C8776]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#D8C7B7]">
                       <SlidersHorizontal className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
                       <span>Local Project Timeline · Review Queue</span>
                     </span>
-                    <span className="font-mono-tabular">1080p · 30fps · MP4 Local Export</span>
+                    <span className="font-mono-tabular">1080p · 30fps · Local MP4 Export</span>
                   </div>
 
                   <div className="mt-3.5 space-y-2.5" aria-hidden="true">
@@ -317,67 +388,99 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
               </div>
 
-              {/* Right Studio Column: Shorts Preview + Visual Storyboard Preview */}
+              {/* Right Studio Column: Playable Video Review + Working-on-Video Scene Sheet */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-                {/* Shorts Preview Slot */}
-                <div
-                  className={cn(
-                    'flex flex-col justify-between rounded-xl border bg-gradient-to-b from-[#1B130E] to-[#0E0A08] p-5 transition-colors duration-200',
-                    activeStudio === 'shorts'
-                      ? 'border-[#F97316]/60 ring-1 ring-[#F97316]/25'
-                      : 'border-[#F5D6B8]/12'
-                  )}
-                >
+                {/* Playable Video Review Card (reel_14a927f7.mp4) */}
+                <div className="flex flex-col justify-between rounded-xl border border-[#F5D6B8]/12 bg-gradient-to-b from-[#1B130E] to-[#0E0A08] p-4">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#FBF4EB]">
-                      <Smartphone className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
-                      <span>Short Studio</span>
+                      <Film className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
+                      <span>Video Review · Made with Tool</span>
                     </span>
-                    <span className="font-mono-tabular text-[11px] text-[#9C8776]">9:16</span>
+                    <span className="font-mono-tabular text-[11px] text-[#9C8776]">0:26 MP4</span>
                   </div>
 
-                  <div className="mt-4 flex min-h-[154px] flex-col items-center justify-center rounded-lg border border-dashed border-[#F97316]/35 bg-[#0A0706]/80 px-4 py-6 text-center">
-                    <p className="font-mono-tabular text-xs font-semibold tracking-wide text-[#FDBA74]">
-                      {hero.placeholders.shorts}
-                    </p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#9C8776]">
-                      Shorts, Reels &amp; TikTok framing with hooks and captions.
-                    </p>
+                  <div className="mt-3 overflow-hidden rounded-lg border border-[#F5D6B8]/12 bg-black aspect-video">
+                    <video
+                      src={media.reelVideo}
+                      poster={media.reelPoster}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-contain"
+                    />
                   </div>
+
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[#B8A392]">
+                    <strong className="font-medium text-[#FBF4EB]">The Iron Chronicle</strong> —
+                    animated story scenes, captions, evidence board, and infographic rendered locally.
+                  </p>
                 </div>
 
-                {/* Visual Storyboard Preview Slot */}
-                <div
-                  className={cn(
-                    'flex flex-col justify-between rounded-xl border bg-gradient-to-b from-[#1B130E] to-[#0E0A08] p-5 transition-colors duration-200',
-                    activeStudio === 'storyboard'
-                      ? 'border-[#F97316]/60 ring-1 ring-[#F97316]/25'
-                      : 'border-[#F5D6B8]/12'
-                  )}
-                >
+                {/* Tool Working on a Video Card (image_4ca10dfa.png) */}
+                <div className="flex flex-col justify-between rounded-xl border border-[#F5D6B8]/12 bg-gradient-to-b from-[#1B130E] to-[#0E0A08] p-4">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#FBF4EB]">
                       <Layers className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
-                      <span>Visual Storyboard</span>
+                      <span>Working on a Video · Scenes</span>
                     </span>
-                    <span className="font-mono-tabular text-[11px] text-[#9C8776]">Scene Grid</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxMedia({
+                          src: media.workingVideoImage,
+                          alt: 'YT Automator storyboard scene sheet working on The Iron Chronicle',
+                          title: 'Tool Working on a Video — Storyboard Scene Sheet',
+                          caption:
+                            'Generated scene strip reviewed frame-by-frame before synchronizing into the final MP4.',
+                        })
+                      }
+                      className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#FDBA74] hover:text-[#FFF8F1] cursor-pointer"
+                    >
+                      <Expand className="h-3 w-3" aria-hidden="true" />
+                      <span>Zoom</span>
+                    </button>
                   </div>
 
-                  <div className="mt-4 flex min-h-[154px] flex-col items-center justify-center rounded-lg border border-dashed border-[#F97316]/35 bg-[#0A0706]/80 px-4 py-6 text-center">
-                    <ImageIcon className="h-4 w-4 text-[#FB923C]/80" aria-hidden="true" />
-                    <p className="font-mono-tabular mt-2 text-xs font-semibold tracking-wide text-[#FDBA74]">
-                      {hero.placeholders.storyboard}
-                    </p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#9C8776]">
-                      Generated scene cards ready to approve or regenerate.
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxMedia({
+                        src: media.workingVideoImage,
+                        alt: 'YT Automator storyboard scene sheet working on The Iron Chronicle',
+                        title: 'Tool Working on a Video — Storyboard Scene Sheet',
+                        caption:
+                          'Generated scene strip reviewed frame-by-frame before synchronizing into the final MP4.',
+                      })
+                    }
+                    aria-label="Enlarge storyboard scene grid"
+                    className="group relative mt-3 block overflow-hidden rounded-lg border border-[#F5D6B8]/12 bg-[#0A0706] aspect-video cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
+                  >
+                    <img
+                      src={media.workingVideoImage}
+                      alt="YT Automator generating storyboard scenes for The Iron Chronicle"
+                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </button>
+
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[#B8A392]">
+                    Scene-by-scene contact sheet laid out so you approve or regenerate before export.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <MediaLightbox
+        open={Boolean(lightboxMedia)}
+        src={lightboxMedia?.src || ''}
+        alt={lightboxMedia?.alt || ''}
+        title={lightboxMedia?.title || ''}
+        caption={lightboxMedia?.caption}
+        onClose={() => setLightboxMedia(null)}
+      />
     </section>
   );
 };

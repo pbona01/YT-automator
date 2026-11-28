@@ -114,9 +114,9 @@ export default function App() {
   }, []);
 
   const handleSeeWhatItCreates = useCallback(() => {
-    const features = document.getElementById('features');
-    if (features) {
-      features.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showcase = document.getElementById('storyboard');
+    if (showcase) {
+      showcase.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
