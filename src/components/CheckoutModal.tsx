@@ -42,6 +42,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [sandboxState, setSandboxState] = useState<SandboxPreviewState | null>(null);
   const [sandboxProcessing, setSandboxProcessing] = useState<'success' | 'failed' | null>(null);
 
+  const regularPriceFormatted = formatNaira(SITE_CONFIG.pricing.regularPriceNgn);
   const priceFormatted = formatNaira(SITE_CONFIG.pricing.initialPriceNgn);
 
   useEffect(() => {
@@ -221,8 +222,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </span>
             <div>
               <p className="text-xs font-semibold text-[#FB923C]">
-                {SITE_CONFIG.brand.community} · {SITE_CONFIG.pricing.claimedLaunchSlots}/
-                {SITE_CONFIG.pricing.totalLaunchSlots} Launch Slots Taken
+                {SITE_CONFIG.brand.community} · Giveaway Price ({SITE_CONFIG.pricing.claimedLaunchSlots}/
+                {SITE_CONFIG.pricing.totalLaunchSlots} Slots Taken)
               </p>
               <h2 id="checkout-modal-title" className="mt-0.5 text-xl font-bold text-[#FBF4EB]">
                 {sandboxState ? 'Paystack Test Preview' : 'Get YT Automator'}
@@ -428,9 +429,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-[#F5D6B8]/10 pt-2.5 font-semibold text-[#FBF4EB]">
-                  <span>One-time payment</span>
-                  <span className="font-mono-tabular text-base text-[#FDBA74]">
-                    {priceFormatted}
+                  <span>Giveaway one-time payment</span>
+                  <span className="font-mono-tabular inline-flex items-baseline gap-2">
+                    <span className="text-xs font-normal text-[#8E7968] line-through decoration-[#F97316]/75">
+                      {regularPriceFormatted}
+                    </span>
+                    <span className="text-base text-[#FDBA74]">{priceFormatted}</span>
                   </span>
                 </div>
                 <p className="pt-1 text-xs leading-relaxed text-[#9C8776]">

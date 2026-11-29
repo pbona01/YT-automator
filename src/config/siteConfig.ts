@@ -47,12 +47,13 @@ export const SITE_CONFIG = {
     headline: 'Get the full creator system.',
     currency: 'NGN' as const,
     currencySymbol: '₦',
+    regularPriceNgn: 55000,
     initialPriceNgn: 30000,
     initialPriceKobo: 3000000,
     optionalMonthlyNgn: 5000,
     totalLaunchSlots: 30,
-    claimedLaunchSlots: 3,
-    paymentTypeLabel: 'One-time payment',
+    claimedLaunchSlots: 6,
+    paymentTypeLabel: 'Giveaway Price · One-time payment',
     ctaLabel: 'Get access through Bene Mentorship',
     includes: [
       'Access to all YT Automator features',
@@ -84,66 +85,88 @@ export const SITE_CONFIG = {
     trustLine:
       'Runs locally on your computer. Your projects and personal files stay with you.',
     media: {
-      workspaceScreenshot: '/assets/aistudio/image_ef011d67.png',
-      styleReapingImage: '/assets/aistudio/image_fcf61c16.png',
-      workingVideoImage: '/assets/aistudio/image_4ca10dfa.png',
+      workspaceScreenshot: '/assets/aistudio/image_ef011d67.webp',
+      styleReapingImage: '/assets/aistudio/image_fcf61c16.webp',
+      workingVideoImage: '/assets/aistudio/image_4ca10dfa.webp',
       reelVideo: '/assets/aistudio/reel_14a927f7.mp4',
-      reelPoster: '/assets/aistudio/reel_poster.jpg',
+      reelPoster: '/assets/aistudio/reel_poster.webp',
       trueCrimeVideo: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
-      trueCrimePoster: '/assets/aistudio/true_crime_poster.jpg',
+      trueCrimePoster: '/assets/aistudio/true_crime_poster.webp',
     },
   },
 
   features: [
     {
+      id: 'replicate-faceless-style',
+      title: 'Replicate any faceless video style fast',
+      description: 'Match the pacing, rhythm, and look of top faceless channels.',
+      studioTag: 'Style',
+      iconKey: 'style',
+    },
+    {
       id: 'script-to-video',
-      title: 'Script to Video',
-      description:
-        'Paste a script or upload a voice-over. YT Automator creates a visual plan, helps source clips, adds captions, movement, transitions and renders your video.',
-      studioTag: 'Long-Form Studio',
+      title: 'Turn scripts or voice-overs into full videos',
+      description: 'Go from raw script or audio to a finished MP4 in minutes.',
+      studioTag: 'Long-Form',
       iconKey: 'script',
     },
     {
       id: 'visual-storyboard',
-      title: 'Visual Storyboard',
-      description:
-        'Upload a voice-over or paste a script. The tool generates scene images automatically, lets you preview or regenerate scenes, then synchronizes everything into an MP4.',
-      studioTag: 'Scene-by-Scene Review',
+      title: 'Auto-create scene visuals & sync to your audio',
+      description: 'Generates visuals per scene so you just review and export.',
+      studioTag: 'Storyboard',
       iconKey: 'storyboard',
     },
     {
-      id: 'style-reaping',
-      title: 'Style Reaping',
-      description:
-        'Study permitted reference videos to understand their pacing, captions, scene rhythm and visual language. Build an original reusable style without copying the original video.',
-      studioTag: 'Original Style Builder',
-      iconKey: 'style',
-    },
-    {
-      id: 'clip-studio',
-      title: 'Clip Studio',
-      description:
-        'Turn podcasts, interviews, streams and long-form videos into focused clips with captions, hooks and platform-ready framing.',
-      studioTag: 'Podcast & Stream Clips',
-      iconKey: 'clips',
-    },
-    {
       id: 'shorts-and-social',
-      title: 'Shorts and Social Content',
-      description:
-        'Create Shorts, Reels and TikToks from an idea, script, narration or longer source video.',
-      studioTag: '9:16 Short Studio',
+      title: 'Pump out YouTube Shorts, Reels & TikToks',
+      description: 'Build scroll-stopping vertical videos without editing for hours.',
+      studioTag: 'Shorts',
       iconKey: 'shorts',
     },
     {
+      id: 'clip-studio',
+      title: 'Turn podcasts & long videos into viral-ready clips',
+      description: 'Pull punchy moments with clean captions automatically.',
+      studioTag: 'Clips',
+      iconKey: 'clips',
+    },
+    {
       id: 'motion-design-lab',
-      title: 'Motion Design Lab',
-      description:
-        'Plan original motion graphics for apps, products and startups. Upload a permitted reference to study techniques, then build an editable original direction.',
-      studioTag: 'Editable Motion Plans',
+      title: 'Add pro captions, transitions & motion graphics',
+      description: 'Make your videos look high-budget straight from your PC.',
+      studioTag: 'Motion',
       iconKey: 'motion',
     },
   ] as FeatureItem[],
+
+  limitations: [
+    {
+      id: 'no-ai-video-gen',
+      title: 'Generate AI video clips from text (like Sora or Runway)',
+      description: 'Uses images, clips, captions, and motion—not raw text-to-video AI.',
+    },
+    {
+      id: 'no-phone-or-cloud',
+      title: 'Run on a phone, tablet, or web browser (PC & Mac only)',
+      description: 'Runs locally on a Windows 10/11 or Mac computer only.',
+    },
+    {
+      id: 'no-one-click-magic',
+      title: 'Skip your final check (you still preview before export)',
+      description: 'You still check scenes and fix anything that looks off.',
+    },
+    {
+      id: 'no-free-api-credits',
+      title: 'Include free AI API credits (you use your own key)',
+      description: 'Optional Gemini images or voices use your own API key.',
+    },
+    {
+      id: 'no-guaranteed-virality',
+      title: 'Guarantee viral views or YouTube monetization',
+      description: 'Speeds up editing; results still depend on your content.',
+    },
+  ],
 
   howItWorks: [
     {
@@ -189,7 +212,7 @@ export const SITE_CONFIG = {
         summary:
           'Study a permitted reference’s pacing, title cards, and scene rhythm to build an original reusable style without copying.',
         mediaType: 'image' as const,
-        mediaSrc: '/assets/aistudio/image_fcf61c16.png',
+        mediaSrc: '/assets/aistudio/image_fcf61c16.webp',
         mediaAlt:
           'YT Automator Style Reaping comparison showing reference framing on the left and original Iron Chronicle style scenes on the right',
         caption: 'Reference pacing vs. original style clone (click to zoom)',
@@ -201,7 +224,7 @@ export const SITE_CONFIG = {
         summary:
           'YT Automator maps every scene frame-by-frame so you can inspect visual continuity or regenerate any frame before rendering.',
         mediaType: 'image' as const,
-        mediaSrc: '/assets/aistudio/image_4ca10dfa.png',
+        mediaSrc: '/assets/aistudio/image_4ca10dfa.webp',
         mediaAlt:
           'YT Automator working on The Iron Chronicle video showing the full generated storyboard scene sheet',
         caption: 'Full storyboard scene sheet generated for review (click to zoom)',
@@ -214,7 +237,7 @@ export const SITE_CONFIG = {
           'Once scenes are approved, synchronize visuals, captions, motion, and voice-over timing into a finished local MP4.',
         mediaType: 'video' as const,
         mediaSrc: '/assets/aistudio/reel_14a927f7.mp4',
-        posterSrc: '/assets/aistudio/reel_poster.jpg',
+        posterSrc: '/assets/aistudio/reel_poster.webp',
         mediaAlt: 'Finished animated video review rendered with YT Automator: The Iron Chronicle',
         caption: 'Actual video review rendered with YT Automator (0:26 MP4)',
       },
@@ -225,7 +248,7 @@ export const SITE_CONFIG = {
       description:
         'A complete 1-minute true crime documentary edit built with YT Automator: archival document motion graphics, scene transitions, synchronized narration, sound design pacing, and clean captions.',
       videoSrc: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
-      posterSrc: '/assets/aistudio/true_crime_poster.jpg',
+      posterSrc: '/assets/aistudio/true_crime_poster.webp',
       durationLabel: '01:09 · 720p Web Preview',
     },
   },

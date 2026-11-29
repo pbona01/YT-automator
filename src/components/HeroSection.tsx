@@ -13,8 +13,9 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
+import { FastVideoPlayer } from '@/src/components/FastVideoPlayer';
 import { MediaLightbox } from '@/src/components/MediaLightbox';
-import { SITE_CONFIG } from '@/src/config/siteConfig';
+import { SITE_CONFIG, formatNaira } from '@/src/config/siteConfig';
 import { cn } from '@/src/lib/utils';
 
 interface HeroSectionProps {
@@ -187,7 +188,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span>{hero.trustLine}</span>
             </p>
             <p className="font-mono-tabular text-xs text-[#FDBA74]">
-              ₦30,000 for the first {SITE_CONFIG.pricing.totalLaunchSlots} people ·{' '}
+              <span className="mr-1.5 text-[#9C8776] line-through decoration-[#F97316]/75">
+                {formatNaira(SITE_CONFIG.pricing.regularPriceNgn)}
+              </span>
+              {formatNaira(SITE_CONFIG.pricing.initialPriceNgn)} giveaway price for the first{' '}
+              {SITE_CONFIG.pricing.totalLaunchSlots} people ·{' '}
               {SITE_CONFIG.pricing.claimedLaunchSlots} of {SITE_CONFIG.pricing.totalLaunchSlots}{' '}
               slots taken (
               {SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots} left)
@@ -256,6 +261,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <img
                         src={media.workspaceScreenshot}
                         alt="YT Automator local workspace showing Presets, Visual Storyboard, Motion Design Lab, and pixel fox guide"
+                        fetchPriority="high"
+                        decoding="async"
                         className="h-full w-full object-cover object-top"
                       />
                       <button
@@ -280,14 +287,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                   {activeStudio === 'showcase' && (
                     <div className="relative aspect-[16/9] w-full bg-black">
-                      <video
+                      <FastVideoPlayer
                         key="hero-true-crime-video"
                         src={media.trueCrimeVideo}
                         poster={media.trueCrimePoster}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        className="h-full w-full object-contain"
+                        title="Flight 305 True Crime Showcase"
+                        durationLabel="01:09"
+                        eagerPoster
                       />
                     </div>
                   )}
@@ -297,6 +303,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <img
                         src={media.styleReapingImage}
                         alt="YT Automator Style Reaping comparison showing reference scenes vs original style output"
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover object-top"
                       />
                       <button
@@ -407,13 +415,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
 
                   <div className="mt-3 overflow-hidden rounded-lg border border-[#F5D6B8]/12 bg-black aspect-video">
-                    <video
+                    <FastVideoPlayer
                       src={media.reelVideo}
                       poster={media.reelPoster}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="h-full w-full object-contain"
+                      title="The Iron Chronicle video review made with YT Automator"
+                      durationLabel="0:26"
+                      eagerPoster
                     />
                   </div>
 
@@ -423,7 +430,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </p>
                 </div>
 
-                {/* Tool Working on a Video Card (image_4ca10dfa.png) */}
+                {/* Tool Working on a Video Card (image_4ca10dfa.webp) */}
                 <div className="flex flex-col justify-between rounded-xl border border-[#F5D6B8]/12 bg-gradient-to-b from-[#1B130E] to-[#0E0A08] p-4">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#FBF4EB]">
@@ -465,6 +472,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <img
                       src={media.workingVideoImage}
                       alt="YT Automator generating storyboard scenes for The Iron Chronicle"
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </button>

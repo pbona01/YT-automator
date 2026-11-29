@@ -9,6 +9,7 @@ interface PricingSectionProps {
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }) => {
   const { pricing, brand } = SITE_CONFIG;
+  const regularPriceFormatted = formatNaira(pricing.regularPriceNgn);
   const priceFormatted = formatNaira(pricing.initialPriceNgn);
   const remainingSlots = Math.max(0, pricing.totalLaunchSlots - pricing.claimedLaunchSlots);
   const claimedPercent = Math.min(
@@ -61,6 +62,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
           {/* One-Time Price */}
           <div className="mt-7 sm:mt-8">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-mono-tabular text-xl font-semibold text-[#8E7968] line-through decoration-[#F97316]/80 decoration-2 sm:text-2xl">
+                {regularPriceFormatted}
+              </span>
               <span className="font-mono-tabular text-4xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-6xl">
                 {priceFormatted}
               </span>
@@ -69,7 +73,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
               </span>
             </div>
             <p className="mt-2 text-sm font-medium text-[#E7D8C9]">
-              {priceFormatted} launch pricing is for the first {pricing.totalLaunchSlots} people.
+              Slashed from {regularPriceFormatted} to {priceFormatted} for the first{' '}
+              {pricing.totalLaunchSlots} people only.
             </p>
 
             {/* Clean Slot Availability Bar */}

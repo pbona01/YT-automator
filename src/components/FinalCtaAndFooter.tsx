@@ -24,7 +24,12 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 }) => {
   const [showStickyMobileCta, setShowStickyMobileCta] = useState(false);
 
+  const regularPriceFormatted = formatNaira(SITE_CONFIG.pricing.regularPriceNgn);
   const priceFormatted = formatNaira(SITE_CONFIG.pricing.initialPriceNgn);
+  const remainingSlots = Math.max(
+    0,
+    SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots
+  );
 
   useEffect(() => {
     const onScroll = () => {
@@ -74,7 +79,12 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             </button>
           </div>
           <p className="mt-4 text-xs text-[#9C8776] sm:text-sm">
-            {priceFormatted} one-time payment · Local software for Windows 10/11 &amp; macOS
+            <span className="mr-1.5 text-[#7D6A5C] line-through decoration-[#F97316]/75">
+              {regularPriceFormatted}
+            </span>
+            {priceFormatted} giveaway price ({SITE_CONFIG.pricing.claimedLaunchSlots} of{' '}
+            {SITE_CONFIG.pricing.totalLaunchSlots} slots taken · {remainingSlots} left) · Windows
+            10/11 &amp; macOS
           </p>
         </div>
       </section>
@@ -158,6 +168,9 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
                 {SITE_CONFIG.brand.community}
               </p>
               <p className="font-mono-tabular text-sm font-bold text-[#FBF4EB]">
+                <span className="mr-1.5 text-xs font-normal text-[#8E7968] line-through decoration-[#F97316]/75">
+                  {regularPriceFormatted}
+                </span>
                 {priceFormatted}
               </p>
             </div>

@@ -1,35 +1,44 @@
 /**
- * YT Automator — Google Sheets Customer Management Web App (Google Apps Script)
+ * YT Automator — Simple Google Sheets Order Tracker (Google Apps Script)
  *
- * Setup instructions:
- * 1. Open your Google Sheet -> Extensions -> Apps Script and paste this entire file into Code.gs.
- * 2. Go to Project Settings -> Script Properties and add:
- *      Key:   WEBHOOK_SECRET
- *      Value: <exact same string as GOOGLE_SHEETS_WEBHOOK_SECRET in Vercel>
- *    (Optional: if you created a standalone script instead of opening Extensions -> Apps Script
- *     from inside your Sheet, also add Script Property SPREADSHEET_ID with your Sheet's ID.)
- * 3. Click Deploy -> New deployment (or Manage deployments -> Edit -> New version) -> Web app:
+ * HOW IT WORKS:
+ * 1. When someone clicks "Pay ₦30,000" on your site, a row is added immediately with status:
+ *    "Pending" (yellow highlight).
+ * 2. When Paystack confirms their payment, that SAME row updates automatically to:
+ *    "Paid" (green highlight), with Amount Paid = 30000 and Payment Date filled in.
+ *
+ * SETUP (takes 2 minutes):
+ * 1. Open your Google Sheet -> click Extensions -> Apps Script.
+ * 2. Delete everything in Code.gs and paste this entire script, then click Save.
+ * 3. Click Project Settings (gear icon) -> Script Properties -> Add script property:
+ *      Property: WEBHOOK_SECRET
+ *      Value:    <exact same secret as GOOGLE_SHEETS_WEBHOOK_SECRET in Vercel>
+ * 4. Click Deploy -> New deployment -> Web app:
  *      - Execute as: Me
  *      - Who has access: Anyone
- * 4. Copy the Web App URL (ending in /exec) into GOOGLE_SHEETS_WEBHOOK_URL in Vercel and redeploy.
+ *    Copy the Web App URL (ends with /exec) into GOOGLE_SHEETS_WEBHOOK_URL in Vercel & redeploy.
+ *
+ * QUICK SELF-TEST:
+ * Select "testSheetTracker" in the top toolbar inside Apps Script and click Run.
+ * Check your "Customers" tab: you will see a test row get added as Pending and update to Paid.
  */
 
 const SHEET_NAME = 'Customers';
 
 const HEADERS = [
-  'Date registered',
-  'Full name',
-  'Email address',
-  'WhatsApp number',
-  'GitHub username',
-  'Payment reference',
-  'Amount expected',
-  'Amount paid',
-  'Payment status',
-  'Payment date',
-  'GitHub invitation status',
-  'Bene Mentorship access status',
-  'Payment type',
+  'Date',
+  'Full Name',
+  'Email',
+  'WhatsApp',
+  'GitHub Username',
+  'Payment Reference',
+  'Expected (₦)',
+  'Amount Paid (₦)',
+  'Payment Status',
+  'Payment Date',
+  'GitHub Invite',
+  'Community Access',
+  'Plan',
   'Notes',
 ];
 
@@ -42,6 +51,17 @@ function sanitizeText(value) {
     return "'" + str;
   }
   return str;
+}
+
+function formatReadableDate(isoValue) {
+  if (!isoValue) return '';
+  try {
+    const d = new Date(isoValue);
+    if (isNaN(d.getTime())) return sanitizeText(isoValue);
+    return Utilities.formatDate(d, Session.getScriptTimeZone() || 'Africa/Lagos', 'yyyy-MM-dd HH:mm');
+  } catch (err) {
+    return sanitizeText(isoValue);
+  }
 }
 
 function getOrCreateSheet() {
@@ -66,14 +86,30 @@ function getOrCreateSheet() {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+    const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#1F1610');
+    headerRange.setFontColor('#FBF4EB');
   }
   return sheet;
+}
+
+function styleStatusCell(sheet, rowIndex, statusText) {
+  const cell = sheet.getRange(rowIndex, 9);
+  cell.setFontWeight('bold');
+  if (statusText === 'Paid') {
+    cell.setBackground('#DCFCE7');
+    cell.setFontColor('#166534');
+  } else {
+    cell.setBackground('#FEF3C7');
+    cell.setFontColor('#92400E');
+  }
 }
 
 function findRowByReference(sheet, paymentReference) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return -1;
-  // Column 6 is "Payment reference"
+  // Column 6 is Payment Reference (works with both old and new header labels)
   const refs = sheet.getRange(2, 6, lastRow - 1, 1).getValues();
   for (let i = 0; i < refs.length; i++) {
     if (String(refs[i][0]).trim() === paymentReference) {
@@ -101,7 +137,82 @@ function jsonResponse(obj) {
 }
 
 function doGet() {
-  return jsonResponse({ ok: true, service: 'yt-automator-sheets-webhook' });
+  return jsonResponse({ ok: true, service: 'yt-automator-sheets-tracker' });
+}
+
+function processOrderEvent(action, rec) {
+  const paymentReference = String(rec.paymentReference || '').trim();
+  if (!paymentReference) {
+    return { ok: false, error: 'Missing paymentReference.' };
+  }
+
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+
+    const sheet = getOrCreateSheet();
+    const existingRowIndex = findRowByReference(sheet, paymentReference);
+
+    if (existingRowIndex === -1) {
+      const statusText = action === 'mark_paid' ? 'Paid' : sanitizeText(rec.paymentStatus || 'Pending');
+      const paidAmount = statusText === 'Paid' ? Number(rec.amountPaid || 30000) : Number(rec.amountPaid || 0);
+      const paidDate = statusText === 'Paid' ? formatReadableDate(rec.paymentDate || new Date().toISOString()) : '';
+
+      const rowValues = [
+        formatReadableDate(rec.dateRegistered || new Date().toISOString()),
+        sanitizeText(rec.fullName),
+        sanitizeText(rec.email),
+        sanitizeText(rec.whatsapp),
+        sanitizeText(rec.githubUsername),
+        sanitizeText(paymentReference),
+        Number(rec.amountExpected || 30000),
+        paidAmount,
+        statusText,
+        paidDate,
+        'Not Sent Yet',
+        'Not Added Yet',
+        '₦30,000 Giveaway (1-Time)',
+        sanitizeText(rec.notes || ''),
+      ];
+      sheet.appendRow(rowValues);
+      const appendedRow = sheet.getLastRow();
+      // Keep user-entered columns as plain text so phone numbers & formulas stay clean
+      sheet.getRange(appendedRow, 1, 1, 6).setNumberFormat('@');
+      sheet.getRange(appendedRow, 14, 1, 1).setNumberFormat('@');
+      styleStatusCell(sheet, appendedRow, statusText);
+      SpreadsheetApp.flush();
+      return { ok: true, operation: 'inserted', row: appendedRow, status: statusText };
+    }
+
+    const current = sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
+
+    if (action === 'mark_paid') {
+      const alreadyPaid = String(current[8]).trim() === 'Paid';
+      const updatedAmountPaid = Number(rec.amountPaid || current[7] || 30000);
+      const updatedPaymentDate = alreadyPaid
+        ? current[9]
+        : formatReadableDate(rec.paymentDate || new Date().toISOString());
+
+      sheet.getRange(existingRowIndex, 8).setValue(updatedAmountPaid);
+      sheet.getRange(existingRowIndex, 9).setValue('Paid');
+      sheet.getRange(existingRowIndex, 10).setValue(updatedPaymentDate);
+      styleStatusCell(sheet, existingRowIndex, 'Paid');
+      SpreadsheetApp.flush();
+
+      return {
+        ok: true,
+        operation: alreadyPaid ? 'idempotent_already_paid' : 'updated_to_paid',
+        row: existingRowIndex,
+        status: 'Paid',
+      };
+    }
+
+    return { ok: true, operation: 'noop', row: existingRowIndex };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doPost(e) {
@@ -126,73 +237,36 @@ function doPost(e) {
     return jsonResponse({ ok: false, error: 'Unauthorized request: secret mismatch.' });
   }
 
-  const action = String(body.action || '');
-  const rec = body.record || {};
-  const paymentReference = String(rec.paymentReference || '').trim();
+  const result = processOrderEvent(String(body.action || ''), body.record || {});
+  return jsonResponse(result);
+}
 
-  if (!paymentReference) {
-    return jsonResponse({ ok: false, error: 'Missing paymentReference.' });
-  }
+/**
+ * Run this inside Apps Script (Run -> testSheetTracker) to verify your Sheet immediately!
+ * Step 1: Adds a test customer as "Pending" (yellow)
+ * Step 2: Updates that same row to "Paid" (green) with ₦30,000
+ */
+function testSheetTracker() {
+  const testRef = 'YTA_TEST_' + Date.now();
+  const pendingResult = processOrderEvent('upsert_pending', {
+    dateRegistered: new Date().toISOString(),
+    fullName: 'Test Buyer (Safe to Delete)',
+    email: 'test@example.com',
+    whatsapp: '+2349042149436',
+    githubUsername: 'test-creator',
+    paymentReference: testRef,
+    amountExpected: 30000,
+    amountPaid: 0,
+    paymentStatus: 'Pending',
+  });
+  Logger.log('Step 1 (Pending): ' + JSON.stringify(pendingResult));
 
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
+  Utilities.sleep(1500);
 
-    const sheet = getOrCreateSheet();
-    const existingRowIndex = findRowByReference(sheet, paymentReference);
-
-    if (existingRowIndex === -1) {
-      const rowValues = [
-        sanitizeText(rec.dateRegistered || new Date().toISOString()),
-        sanitizeText(rec.fullName),
-        sanitizeText(rec.email),
-        sanitizeText(rec.whatsapp),
-        sanitizeText(rec.githubUsername),
-        sanitizeText(paymentReference),
-        Number(rec.amountExpected || 30000),
-        Number(rec.amountPaid || 0),
-        sanitizeText(rec.paymentStatus || 'Pending'),
-        sanitizeText(rec.paymentDate || ''),
-        sanitizeText(rec.githubInvitationStatus || 'Pending Manual Invite'),
-        sanitizeText(rec.communityAccessStatus || 'Pending Bene Mentorship Onboarding (1 Month Free)'),
-        sanitizeText(rec.paymentType || 'One-Time Payment (Optional ₦5,000/mo after month 1)'),
-        sanitizeText(rec.notes || ''),
-      ];
-      sheet.appendRow(rowValues);
-      // Force plain text formatting on user-entered columns to prevent formula evaluation
-      const appendedRow = sheet.getLastRow();
-      sheet.getRange(appendedRow, 1, 1, 6).setNumberFormat('@');
-      sheet.getRange(appendedRow, 14, 1, 1).setNumberFormat('@');
-      SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, operation: 'inserted', row: appendedRow });
-    }
-
-    // Read existing row so duplicate webhooks never overwrite manual onboarding statuses
-    const current = sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
-
-    if (action === 'mark_paid') {
-      const alreadyPaid = String(current[8]).trim() === 'Paid';
-      const updatedAmountPaid = Number(rec.amountPaid || current[7] || 30000);
-      const updatedPaymentDate = alreadyPaid
-        ? current[9]
-        : sanitizeText(rec.paymentDate || new Date().toISOString());
-
-      sheet.getRange(existingRowIndex, 8).setValue(updatedAmountPaid);
-      sheet.getRange(existingRowIndex, 9).setValue('Paid');
-      sheet.getRange(existingRowIndex, 10).setValue(updatedPaymentDate);
-      SpreadsheetApp.flush();
-
-      return jsonResponse({
-        ok: true,
-        operation: alreadyPaid ? 'idempotent_already_paid' : 'updated_to_paid',
-        row: existingRowIndex,
-      });
-    }
-
-    return jsonResponse({ ok: true, operation: 'noop', row: existingRowIndex });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
+  const paidResult = processOrderEvent('mark_paid', {
+    paymentReference: testRef,
+    amountPaid: 30000,
+    paymentDate: new Date().toISOString(),
+  });
+  Logger.log('Step 2 (Paid): ' + JSON.stringify(paidResult));
 }

@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
+import { FastVideoPlayer } from '@/src/components/FastVideoPlayer';
 import { MediaLightbox } from '@/src/components/MediaLightbox';
 import { SITE_CONFIG } from '@/src/config/siteConfig';
 
@@ -94,13 +95,11 @@ export const StoryboardSpotlightSection: React.FC = () => {
                   <div>
                     {stage.mediaType === 'video' ? (
                       <div className="overflow-hidden rounded-xl border border-[#F97316]/35 bg-black aspect-[16/10]">
-                        <video
+                        <FastVideoPlayer
                           src={stage.mediaSrc}
                           poster={stage.posterSrc}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          className="h-full w-full object-contain"
+                          title={stage.mediaAlt}
+                          durationLabel="0:26"
                         />
                       </div>
                     ) : (
@@ -120,6 +119,8 @@ export const StoryboardSpotlightSection: React.FC = () => {
                         <img
                           src={stage.mediaSrc}
                           alt={stage.mediaAlt}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                         <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md border border-[#F5D6B8]/20 bg-[#090706]/85 px-2 py-1 text-[11px] font-medium text-[#FBF4EB] backdrop-blur-sm transition-colors group-hover:border-[#F97316]/60 group-hover:text-[#FDBA74]">
@@ -199,13 +200,11 @@ export const StoryboardSpotlightSection: React.FC = () => {
 
             <div className="lg:col-span-7">
               <div className="overflow-hidden rounded-xl border border-[#F5D6B8]/15 bg-black shadow-[0_24px_70px_rgba(0,0,0,0.7)] aspect-video">
-                <video
+                <FastVideoPlayer
                   src={featuredShowcase.videoSrc}
                   poster={featuredShowcase.posterSrc}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-contain"
+                  title={featuredShowcase.title}
+                  durationLabel="01:09"
                 />
               </div>
             </div>
