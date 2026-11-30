@@ -46,7 +46,9 @@ async function syncOrderToGoogleSheets(
 ): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
   const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
   const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
-  const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
+  const webhookSecret = cleanEnv(
+    process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET
+  );
 
   if (!webhookUrl || !webhookSecret) {
     record.sheetSyncStatus = 'Unconfigured';
@@ -75,7 +77,9 @@ async function syncOrderToGoogleSheets(
       paymentReference: sanitizeSheetCell(record.paymentReference),
       amountExpected: record.amountExpected,
       amountPaid: record.amountPaid,
-      paymentStatus: sanitizeSheetCell(record.paymentStatus),
+      paymentStatus: sanitizeSheetCell(
+        record.paymentStatus === 'Pending' ? 'Pending (Not Paid)' : record.paymentStatus
+      ),
       paymentDate: sanitizeSheetCell(record.paymentDate),
       welcomeEmailStatus: sanitizeSheetCell(record.welcomeEmailStatus),
       githubInvitationStatus: sanitizeSheetCell(record.githubInvitationStatus),
@@ -92,7 +96,7 @@ async function syncOrderToGoogleSheets(
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
       },
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify(payload),
     });
 
@@ -301,6 +305,11 @@ async function startServer() {
       supportEmail: (process.env.SUPPORT_EMAIL || SITE_CONFIG.support.email).trim(),
       supportWhatsapp: (process.env.SUPPORT_WHATSAPP || SITE_CONFIG.support.whatsappUrl).trim(),
     });
+  });
+
+  app.get('/api/sheets/status', async (req: Request, res: Response) => {
+    const { default: statusHandler } = await import('./api/sheets/status.ts');
+    await statusHandler(req, res);
   });
 
   app.post('/api/payment/initialize', async (req: Request, res: Response) => {

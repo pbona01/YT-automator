@@ -132,7 +132,9 @@ export default async function handler(
 
     const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
     const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
-    const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
+    const webhookSecret = cleanEnv(
+      process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET
+    );
 
     if (webhookUrl && webhookSecret && webhookUrl.startsWith('https://')) {
       const sheetRes = await fetch(webhookUrl, {
@@ -141,7 +143,7 @@ export default async function handler(
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           secret: webhookSecret,
           action: 'mark_paid',

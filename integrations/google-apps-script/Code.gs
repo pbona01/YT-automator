@@ -154,7 +154,8 @@ function processOrderEvent(action, rec) {
     const existingRowIndex = findRowByReference(sheet, paymentReference);
 
     if (existingRowIndex === -1) {
-      const statusText = action === 'mark_paid' ? 'Paid' : sanitizeText(rec.paymentStatus || 'Pending');
+      const statusText =
+        action === 'mark_paid' ? 'Paid' : sanitizeText(rec.paymentStatus || 'Pending (Not Paid)');
       const paidAmount = statusText === 'Paid' ? Number(rec.amountPaid || 30000) : Number(rec.amountPaid || 0);
       const paidDate = statusText === 'Paid' ? formatReadableDate(rec.paymentDate || new Date().toISOString()) : '';
 
@@ -215,12 +216,22 @@ function processOrderEvent(action, rec) {
   }
 }
 
+function getConfiguredSecret() {
+  const props = PropertiesService.getScriptProperties();
+  const raw =
+    props.getProperty('WEBHOOK_SECRET') ||
+    props.getProperty('GOOGLE_SHEETS_WEBHOOK_SECRET') ||
+    '';
+  return String(raw).trim().replace(/^["']|["']$/g, '');
+}
+
 function doPost(e) {
-  const expectedSecret = String(
-    PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET') || ''
-  ).trim();
+  const expectedSecret = getConfiguredSecret();
   if (!expectedSecret) {
-    return jsonResponse({ ok: false, error: 'WEBHOOK_SECRET not configured in Script Properties.' });
+    return jsonResponse({
+      ok: false,
+      error: 'WEBHOOK_SECRET not configured in Apps Script Project Settings -> Script Properties.',
+    });
   }
 
   let body;
@@ -232,21 +243,48 @@ function doPost(e) {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload.' });
   }
 
-  const providedSecret = String(body.secret || '').trim();
+  const providedSecret = String(body.secret || '')
+    .trim()
+    .replace(/^["']|["']$/g, '');
   if (!constantTimeEquals(providedSecret, expectedSecret)) {
     return jsonResponse({ ok: false, error: 'Unauthorized request: secret mismatch.' });
   }
 
-  const result = processOrderEvent(String(body.action || ''), body.record || {});
+  const action = String(body.action || '').trim();
+  if (action === 'ping') {
+    try {
+      const sheet = getOrCreateSheet();
+      return jsonResponse({
+        ok: true,
+        action: 'ping',
+        sheetName: sheet.getName(),
+        rows: sheet.getLastRow(),
+      });
+    } catch (err) {
+      return jsonResponse({ ok: false, error: String(err) });
+    }
+  }
+
+  const result = processOrderEvent(action, body.record || {});
   return jsonResponse(result);
 }
 
 /**
  * Run this inside Apps Script (Run -> testSheetTracker) to verify your Sheet immediately!
- * Step 1: Adds a test customer as "Pending" (yellow)
- * Step 2: Updates that same row to "Paid" (green) with ₦30,000
+ * Step 1: Checks if WEBHOOK_SECRET is saved in Script Properties
+ * Step 2: Adds a test customer as "Pending (Not Paid)" (yellow)
+ * Step 3: Updates that same row to "Paid" (green) with ₦30,000
  */
 function testSheetTracker() {
+  const secret = getConfiguredSecret();
+  if (!secret) {
+    Logger.log(
+      'WARNING: WEBHOOK_SECRET is NOT set in Project Settings -> Script Properties! Your live website CANNOT save rows until you add WEBHOOK_SECRET.'
+    );
+  } else {
+    Logger.log('Secret check passed: WEBHOOK_SECRET is set (' + secret.length + ' chars).');
+  }
+
   const testRef = 'YTA_TEST_' + Date.now();
   const pendingResult = processOrderEvent('upsert_pending', {
     dateRegistered: new Date().toISOString(),
@@ -257,7 +295,7 @@ function testSheetTracker() {
     paymentReference: testRef,
     amountExpected: 30000,
     amountPaid: 0,
-    paymentStatus: 'Pending',
+    paymentStatus: 'Pending (Not Paid)',
   });
   Logger.log('Step 1 (Pending): ' + JSON.stringify(pendingResult));
 

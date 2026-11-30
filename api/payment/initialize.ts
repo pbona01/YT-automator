@@ -170,18 +170,20 @@ export default async function handler(
 
     const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
     const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
-    const webhookSecret = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_SECRET);
+    const webhookSecret = cleanEnv(
+      process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET
+    );
 
-    const syncPendingToSheets = async (): Promise<void> => {
+    const syncPendingToSheets = async (): Promise<'synced' | 'unconfigured' | 'failed'> => {
       if (!webhookUrl || !webhookSecret) {
         console.warn(
           '[Sheets] Skipped upsert_pending: GOOGLE_SHEETS_WEBHOOK_URL or GOOGLE_SHEETS_WEBHOOK_SECRET is missing in Vercel env vars.'
         );
-        return;
+        return 'unconfigured';
       }
       if (!webhookUrl.startsWith('https://')) {
         console.error('[Sheets] Invalid GOOGLE_SHEETS_WEBHOOK_URL: must start with https://');
-        return;
+        return 'failed';
       }
 
       try {
@@ -191,7 +193,7 @@ export default async function handler(
           headers: {
             'Content-Type': 'text/plain;charset=utf-8',
           },
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             secret: webhookSecret,
             action: 'upsert_pending',
@@ -204,7 +206,7 @@ export default async function handler(
               paymentReference: sanitizeSheetCell(reference),
               amountExpected: EXPECTED_AMOUNT_NGN,
               amountPaid: 0,
-              paymentStatus: 'Pending',
+              paymentStatus: 'Pending (Not Paid)',
               paymentDate: '',
               githubInvitationStatus: 'Pending Manual Invite',
               communityAccessStatus: 'Pending Bene Mentorship Onboarding (1 Month Free)',
@@ -217,29 +219,32 @@ export default async function handler(
         const sheetText = await sheetRes.text();
         if (!sheetRes.ok) {
           console.error(`[Sheets] HTTP ${sheetRes.status} on upsert_pending:`, sheetText.slice(0, 300));
-          return;
+          return 'failed';
         }
         if (sheetText.trim().startsWith('<')) {
           console.error(
             '[Sheets] Apps Script returned an HTML page instead of JSON. In Apps Script -> Deploy -> Manage deployments -> Edit, set "Who has access" to "Anyone" and deploy a new version.'
           );
-          return;
+          return 'failed';
         }
         try {
           const parsed = JSON.parse(sheetText) as { ok?: boolean; error?: string; operation?: string; row?: number };
           if (parsed.ok === false) {
             console.error('[Sheets] Apps Script rejected upsert_pending:', parsed.error || sheetText);
-          } else {
-            console.log(`[Sheets] upsert_pending succeeded (${parsed.operation || 'ok'}, row ${parsed.row ?? '?'}):`, reference);
+            return 'failed';
           }
+          console.log(`[Sheets] upsert_pending succeeded (${parsed.operation || 'ok'}, row ${parsed.row ?? '?'}):`, reference);
+          return 'synced';
         } catch {
           console.warn('[Sheets] Unexpected non-JSON Apps Script response:', sheetText.slice(0, 200));
+          return 'failed';
         }
       } catch (err) {
         console.error(
           '[Sheets] Network/timeout error on upsert_pending:',
           err instanceof Error ? err.message : String(err)
         );
+        return 'failed';
       }
     };
 
@@ -267,7 +272,7 @@ export default async function handler(
       });
 
     // Run Google Sheets pending-row write and Paystack initialization concurrently so Apps Script cold starts complete before redirect
-    const [, paystackRes] = await Promise.all([syncPendingToSheets(), callPaystackInit()]);
+    const [sheetSyncStatus, paystackRes] = await Promise.all([syncPendingToSheets(), callPaystackInit()]);
 
     const paystackText = await paystackRes.text();
     let data: {
@@ -299,6 +304,7 @@ export default async function handler(
       reference: data.data.reference || reference,
       authorizationUrl: data.data.authorization_url,
       amountNgn: EXPECTED_AMOUNT_NGN,
+      sheetSync: sheetSyncStatus,
     });
   } catch (err) {
     sendJson(res, 500, {
