@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, Laptop, Mail, MessageCircle, Smartphone } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
 import { PixelFox } from '@/src/components/PixelFox';
 import { POLICY_META, POLICY_NAV_ITEMS } from '@/src/config/policyContent';
-import { SITE_CONFIG, formatNaira } from '@/src/config/siteConfig';
+import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
 
 interface FinalCtaAndFooterProps {
-  onOpenCheckout: () => void;
+  onOpenCheckout: (plan?: CheckoutPlanId) => void;
   onNavigate: (path: string) => void;
   supportEmail: string;
   supportWhatsapp: string;
@@ -24,8 +24,8 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 }) => {
   const [showStickyMobileCta, setShowStickyMobileCta] = useState(false);
 
-  const regularPriceFormatted = formatNaira(SITE_CONFIG.pricing.regularPriceNgn);
-  const priceFormatted = formatNaira(SITE_CONFIG.pricing.initialPriceNgn);
+  const pcPlan = SITE_CONFIG.pricing.plans.pc;
+  const mobilePlan = SITE_CONFIG.pricing.plans.mobile;
   const remainingSlots = Math.max(
     0,
     SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots
@@ -60,31 +60,47 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <PixelFox size={36} label="YT Automator pixel fox" />
           </div>
 
-          <h2 className="mt-6 text-3xl font-extrabold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
+          <h2 className="mt-6 text-balance text-3xl font-extrabold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
             Build faster. Keep creative control.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#CBB7A4] sm:text-lg">
-            Install YT Automator locally on your computer and preview every visual before you
-            render.
+            Run Full PC Studio locally on your computer, or create from your phone with Mobile Agent
+            Edition inside Antigravity.
           </p>
 
-          <div className="mt-9 flex justify-center">
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={onOpenCheckout}
-              className="btn-warm-sheen inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-5 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:px-8 sm:text-[15px] cursor-pointer"
+              onClick={() => onOpenCheckout('pc')}
+              className="btn-warm-sheen inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-6 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:text-[15px] cursor-pointer"
             >
-              <span>{SITE_CONFIG.pricing.ctaLabel}</span>
+              <Laptop className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{pcPlan.ctaLabel}</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCheckout('mobile')}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#F97316]/50 bg-[#1B120C] px-6 py-3 text-center text-sm font-semibold text-[#FBF4EB] transition-colors duration-150 hover:border-[#F97316] hover:bg-[#261810] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:text-[15px] cursor-pointer"
+            >
+              <Smartphone className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
+              <span>{mobilePlan.ctaLabel}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#FDBA74]" aria-hidden="true" />
+            </button>
           </div>
-          <p className="mt-4 text-xs text-[#9C8776] sm:text-sm">
-            <span className="mr-1.5 text-[#7D6A5C] line-through decoration-[#F97316]/75">
-              {regularPriceFormatted}
+          <p className="mt-4 font-mono-tabular text-xs text-[#9C8776] sm:text-sm">
+            PC:{' '}
+            <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
+              {formatNaira(pcPlan.regularPriceNgn)}
             </span>
-            {priceFormatted} giveaway price ({SITE_CONFIG.pricing.claimedLaunchSlots} of{' '}
-            {SITE_CONFIG.pricing.totalLaunchSlots} slots taken · {remainingSlots} left) · Windows
-            10/11 &amp; macOS
+            {formatNaira(pcPlan.priceNgn)} ({remainingSlots} of {SITE_CONFIG.pricing.totalLaunchSlots}{' '}
+            slots left) · Mobile:{' '}
+            <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
+              {formatNaira(mobilePlan.regularPriceNgn)}
+            </span>
+            {formatNaira(mobilePlan.priceNgn)} ({SITE_CONFIG.pricing.mobileTotalLaunchSlots} people
+            only)
           </p>
         </div>
       </section>
@@ -153,7 +169,7 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <p>{SITE_CONFIG.brand.disclaimer}</p>
             <div className="flex flex-col items-start justify-between gap-2 pt-1 sm:flex-row sm:items-center">
               <p>{POLICY_META.copyright}</p>
-              <p>Runs locally on your computer · Secure one-time checkout via Paystack.</p>
+              <p>PC Studio &amp; Mobile Agent Edition · Secure one-time checkout via Paystack.</p>
             </div>
           </div>
         </div>
@@ -164,19 +180,16 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
         <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-[#CBB7A4]">
-                {SITE_CONFIG.brand.community}
+              <p className="truncate text-[11px] font-medium text-[#CBB7A4]">
+                Mobile 20 slots · PC 24 left
               </p>
-              <p className="font-mono-tabular text-sm font-bold text-[#FBF4EB]">
-                <span className="mr-1.5 text-xs font-normal text-[#8E7968] line-through decoration-[#F97316]/75">
-                  {regularPriceFormatted}
-                </span>
-                {priceFormatted}
+              <p className="font-mono-tabular text-xs font-bold text-[#FBF4EB]">
+                Mobile {formatNaira(mobilePlan.priceNgn)} · PC {formatNaira(pcPlan.priceNgn)}
               </p>
             </div>
             <button
               type="button"
-              onClick={onOpenCheckout}
+              onClick={() => onOpenCheckout('mobile')}
               className="btn-warm-sheen inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#EA580C] px-4 text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/30 hover:bg-[#F97316] cursor-pointer"
             >
               <span>Get Access</span>

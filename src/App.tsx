@@ -133,10 +133,6 @@ export default function App() {
     setCheckoutOpen(true);
   }, []);
 
-  const handleOpenDefaultCheckout = useCallback(() => {
-    handleOpenCheckout('pc');
-  }, [handleOpenCheckout]);
-
   const handleSeeWhatItCreates = useCallback(() => {
     const showcase = document.getElementById('storyboard');
     if (showcase) {
@@ -178,7 +174,7 @@ export default function App() {
     <div className="min-h-screen bg-[#090706] text-[#FBF4EB]">
       <main>
         <HeroSection
-          onOpenCheckout={handleOpenDefaultCheckout}
+          onOpenCheckout={handleOpenCheckout}
           onSeeWhatItCreates={handleSeeWhatItCreates}
         />
         <FeaturesSection />
@@ -190,7 +186,7 @@ export default function App() {
         <PricingSection onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
         <FinalCtaAndFooter
-          onOpenCheckout={handleOpenDefaultCheckout}
+          onOpenCheckout={handleOpenCheckout}
           onNavigate={navigateTo}
           supportEmail={supportEmail}
           supportWhatsapp={supportWhatsapp}

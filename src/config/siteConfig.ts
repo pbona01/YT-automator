@@ -3,6 +3,8 @@ export type CheckoutPlanId = 'pc' | 'mobile';
 export interface PricingPlanConfig {
   id: CheckoutPlanId;
   label: string;
+  fullTitle: string;
+  tagline: string;
   shortLabel: string;
   badge: string;
   regularPriceNgn: number;
@@ -11,23 +13,8 @@ export interface PricingPlanConfig {
   paymentTypeLabel: string;
   sheetPlanLabel: string;
   summary: string;
-  ctaLabel: string;
-  includes: string[];
-}
-
-export type CheckoutPlanId = 'pc' | 'mobile';
-
-export interface PricingPlanConfig {
-  id: CheckoutPlanId;
-  label: string;
-  shortLabel: string;
-  badge: string;
-  regularPriceNgn: number;
-  priceNgn: number;
-  priceKobo: number;
-  paymentTypeLabel: string;
-  sheetPlanLabel: string;
-  summary: string;
+  bestFor: string;
+  ecosystemSummary: string;
   ctaLabel: string;
   includes: string[];
 }
@@ -78,7 +65,7 @@ export const SITE_CONFIG = {
   },
 
   pricing: {
-    headline: 'Get the full creator system.',
+    headline: 'One ecosystem. Two ways to create.',
     currency: 'NGN' as const,
     currencySymbol: '₦',
     regularPriceNgn: 55000,
@@ -87,45 +74,68 @@ export const SITE_CONFIG = {
     optionalMonthlyNgn: 5000,
     totalLaunchSlots: 30,
     claimedLaunchSlots: 6,
+    mobileTotalLaunchSlots: 20,
     paymentTypeLabel: 'Giveaway Price · One-time payment',
     ctaLabel: 'Get access through Bene Mentorship',
     plans: {
       pc: {
         id: 'pc',
-        label: 'PC Edition',
+        label: 'PC Studio',
+        fullTitle: 'YT Automator Studio — Full PC Edition',
+        tagline: 'Your complete video-production workspace.',
         shortLabel: 'PC (Windows / Mac)',
-        badge: 'Full Local Desktop System',
+        badge: 'Full PC Edition',
         regularPriceNgn: 55000,
         priceNgn: 30000,
         priceKobo: 3000000,
         paymentTypeLabel: 'Giveaway Price · One-time payment',
         sheetPlanLabel: 'PC Edition — ₦30,000 (1-Time)',
-        summary: 'Runs locally on Windows 10/11 or macOS with all YT Automator creator studios.',
-        ctaLabel: 'Get PC Edition — ₦30,000',
+        summary:
+          'Build long-form YouTube videos, Shorts, clips, storyboards, motion graphics and custom editing styles from one powerful local studio. Browse all official style previews, source visuals, edit scenes, review projects, render final MP4s and keep every project safely on your PC.',
+        bestFor: 'Best for creators who want the full YT Automator experience.',
+        ecosystemSummary:
+          'Use PC Studio when you want maximum power, deeper studios and permanent local projects.',
+        ctaLabel: 'Get PC Studio — ₦30,000',
         includes: [
-          'Access to all YT Automator PC features',
-          'Installation and setup guidance',
-          'One month of FREE updates',
-          'One month of FREE private community access',
+          'Full YT Automator studio suite',
+          '47 official editing styles and moving previews',
+          'Full project, render and asset management',
+          'Long-form videos, Shorts, clips and motion design',
+          'Deep Style Reaper analysis and saved custom styles',
+          'Local project storage and reusable assets',
+          'Export to CapCut or Premiere Pro and make edits there',
+          'Better control for serious, repeated production',
+          'Create images using Google Flow and turn them into one full video',
+          'One month of FREE updates & private community access',
         ],
       },
       mobile: {
         id: 'mobile',
         label: 'Mobile Edition',
-        shortLabel: 'Mobile (Phone)',
-        badge: 'Phone Creator Edition',
+        fullTitle: 'YT Automator Mobile — Agent Edition',
+        tagline: 'Create from your phone with your coding agent.',
+        shortLabel: 'Mobile (Antigravity)',
+        badge: 'Agent Edition · Phone',
         regularPriceNgn: 25000,
         priceNgn: 15000,
         priceKobo: 1500000,
-        paymentTypeLabel: 'Slashed Price · One-time payment',
+        paymentTypeLabel: 'First 20 People Only · One-time payment',
         sheetPlanLabel: 'Mobile Edition — ₦15,000 (1-Time)',
-        summary: 'Built for creators who want to create directly from their smartphone — no PC needed.',
+        summary:
+          'Open YT Automator Mobile inside Antigravity, browse styles, paste a script or voice-over, approve the plan and let your agent build the video in its workspace. Preview the result, request changes, then download your MP4 and project ZIP to your phone.',
+        bestFor: 'Best for quick creation, testing ideas and working anywhere.',
+        ecosystemSummary:
+          'Use Mobile when you want to create, review and export from your phone with an AI coding agent.',
         ctaLabel: 'Get Mobile Edition — ₦15,000',
         includes: [
-          'Works directly on your phone (Android & iPhone)',
-          'Mobile setup and onboarding guidance',
-          'One month of FREE updates',
-          'One month of FREE private community access',
+          'Phone-friendly style browser',
+          '47 official style previews',
+          'Agent-powered video planning and rendering',
+          'Reap a Style from authorised references',
+          'Save personal styles with STYLE.md and SKILL.md',
+          'MP4 and project ZIP export',
+          'No laptop needed for basic agent-powered creation',
+          'One month of FREE updates & private community access',
         ],
       },
     } as Record<CheckoutPlanId, PricingPlanConfig>,
@@ -145,19 +155,20 @@ export const SITE_CONFIG = {
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Storyboard', href: '#storyboard' },
-    { label: 'Requirements', href: '#requirements' },
+    { label: 'PC vs Mobile', href: '#pricing' },
     { label: 'FAQ', href: '#faq' },
   ],
 
   hero: {
-    eyebrow: 'Local Creator Software · Bene Mentorship',
+    eyebrow: 'PC Studio & Mobile Agent Edition · Bene Mentorship',
     headline: 'Turn ideas into videos people watch.',
     subheadline:
-      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or permitted reference.',
-    primaryCta: 'Get YT Automator — ₦30,000',
+      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or permitted reference — on PC or right from your phone.',
+    primaryCta: 'Get PC Studio — ₦30,000',
+    mobileCta: 'Get Mobile Edition — ₦15,000',
     secondaryCta: 'See what it creates',
     trustLine:
-      'Runs locally on your computer. Your projects and personal files stay with you.',
+      'Choose Full PC Studio on your computer or Mobile Agent Edition inside Antigravity.',
     media: {
       workspaceScreenshot: '/assets/aistudio/image_ef011d67.webp',
       styleReapingImage: '/assets/aistudio/image_fcf61c16.webp',

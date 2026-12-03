@@ -4,22 +4,24 @@ import {
   CheckCircle2,
   Expand,
   Film,
+  Laptop,
   Layers,
   Menu,
   Palette,
   Play,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
 import { FastVideoPlayer } from '@/src/components/FastVideoPlayer';
 import { MediaLightbox } from '@/src/components/MediaLightbox';
-import { SITE_CONFIG, formatNaira } from '@/src/config/siteConfig';
+import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
 import { cn } from '@/src/lib/utils';
 
 interface HeroSectionProps {
-  onOpenCheckout: () => void;
+  onOpenCheckout: (plan?: CheckoutPlanId) => void;
   onSeeWhatItCreates: () => void;
 }
 
@@ -44,8 +46,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     caption: string;
   } | null>(null);
 
-  const { hero } = SITE_CONFIG;
+  const { hero, pricing } = SITE_CONFIG;
   const { media } = hero;
+  const pcPlan = pricing.plans.pc;
+  const mobilePlan = pricing.plans.mobile;
+  const pcRemainingSlots = Math.max(0, pricing.totalLaunchSlots - pricing.claimedLaunchSlots);
 
   return (
     <section
@@ -98,7 +103,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={onOpenCheckout}
+              onClick={() => onOpenCheckout('pc')}
               className="hidden h-10 items-center justify-center whitespace-nowrap rounded-xl bg-[#EA580C] px-4 text-sm font-semibold text-[#FFF8F1] ring-1 ring-[#FDBA74]/25 transition-colors duration-150 hover:bg-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] md:inline-flex cursor-pointer"
             >
               Get Access
@@ -129,17 +134,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   {item.label}
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenCheckout();
-                }}
-                className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 text-sm font-semibold text-[#FFF8F1] hover:bg-[#F97316] cursor-pointer"
-              >
-                <span>{hero.primaryCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              <div className="mt-2 grid grid-cols-1 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenCheckout('pc');
+                  }}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 text-sm font-semibold text-[#FFF8F1] hover:bg-[#F97316] cursor-pointer"
+                >
+                  <span>{hero.primaryCta}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenCheckout('mobile');
+                  }}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#F97316]/45 bg-[#1D120B] px-5 text-sm font-semibold text-[#FDBA74] hover:bg-[#2A1910] cursor-pointer"
+                >
+                  <span>{hero.mobileCta}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </nav>
           </div>
         )}
@@ -152,7 +170,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {hero.eyebrow}
           </p>
 
-          <h1 className="mt-3 text-4xl font-extrabold leading-[1.06] tracking-[-0.015em] text-[#FBF4EB] sm:text-6xl lg:text-[64px]">
+          <h1 className="mt-3 text-balance text-4xl font-extrabold leading-[1.06] tracking-[-0.015em] text-[#FBF4EB] sm:text-6xl lg:text-[64px]">
             {hero.headline}
           </h1>
 
@@ -160,43 +178,73 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {hero.subheadline}
           </p>
 
-          {/* Primary & Secondary CTAs */}
-          <div className="mt-7 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          {/* PC Studio Primary CTA + Mobile Edition Offer CTA */}
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={onOpenCheckout}
-              className="btn-warm-sheen inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-7 text-[15px] font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_40px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto cursor-pointer"
+              onClick={() => onOpenCheckout('pc')}
+              className="btn-warm-sheen inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-6 text-[15px] font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_40px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto cursor-pointer"
             >
+              <Laptop className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{hero.primaryCta}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
+              onClick={() => onOpenCheckout('mobile')}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#F97316]/50 bg-[#1B120C] px-6 text-[15px] font-semibold text-[#FBF4EB] transition-colors duration-150 hover:border-[#F97316] hover:bg-[#261810] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto cursor-pointer"
+            >
+              <Smartphone className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
+              <span>{hero.mobileCta}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#FDBA74]" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Launch Offers Summary (PC + Mobile) & Showcase Jump Link */}
+          <div className="mx-auto mt-5 max-w-2xl rounded-xl border border-[#F5D6B8]/12 bg-[#120D0A]/90 px-4 py-3.5 text-left sm:px-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-semibold text-[#FBF4EB]">
+                  PC Studio · Full Local Workspace
+                </span>
+                <p className="font-mono-tabular text-xs text-[#FDBA74]">
+                  <span className="mr-1.5 text-[#8E7968] line-through decoration-[#F97316]/75">
+                    {formatNaira(pcPlan.regularPriceNgn)}
+                  </span>
+                  {formatNaira(pcPlan.priceNgn)} · First {pricing.totalLaunchSlots} people (
+                  {pricing.claimedLaunchSlots}/{pricing.totalLaunchSlots} taken · {pcRemainingSlots}{' '}
+                  left)
+                </p>
+              </div>
+              <div className="flex flex-col gap-0.5 border-t border-[#F5D6B8]/10 pt-2.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+                <span className="text-xs font-semibold text-[#FBF4EB]">
+                  Mobile Agent Edition · Phone + Antigravity
+                </span>
+                <p className="font-mono-tabular text-xs text-[#FDBA74]">
+                  <span className="mr-1.5 text-[#8E7968] line-through decoration-[#F97316]/75">
+                    {formatNaira(mobilePlan.regularPriceNgn)}
+                  </span>
+                  {formatNaira(mobilePlan.priceNgn)} · For {pricing.mobileTotalLaunchSlots} people
+                  only
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#B8A392] sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
+              <span>{hero.trustLine}</span>
+            </span>
+            <button
+              type="button"
               onClick={onSeeWhatItCreates}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#F5D6B8]/16 bg-[#16100C] px-6 text-[15px] font-medium text-[#FBF4EB] transition-colors duration-150 hover:border-[#F97316]/45 hover:bg-[#1E1510] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto cursor-pointer"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#FDBA74] transition-colors hover:text-[#FFF8F1] focus-visible:outline-none focus-visible:underline cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 text-[#FB923C]" aria-hidden="true" />
               <span>{hero.secondaryCta}</span>
             </button>
-          </div>
-
-          {/* Local Privacy & Ownership Trust Line + Launch Slots */}
-          <div className="mt-4 flex flex-col items-center gap-1.5">
-            <p className="inline-flex items-center justify-center gap-2 text-xs text-[#B8A392] sm:text-sm">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
-              <span>{hero.trustLine}</span>
-            </p>
-            <p className="font-mono-tabular text-xs text-[#FDBA74]">
-              <span className="mr-1.5 text-[#9C8776] line-through decoration-[#F97316]/75">
-                {formatNaira(SITE_CONFIG.pricing.regularPriceNgn)}
-              </span>
-              {formatNaira(SITE_CONFIG.pricing.initialPriceNgn)} giveaway price for the first{' '}
-              {SITE_CONFIG.pricing.totalLaunchSlots} people ·{' '}
-              {SITE_CONFIG.pricing.claimedLaunchSlots} of {SITE_CONFIG.pricing.totalLaunchSlots}{' '}
-              slots taken (
-              {SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots} left)
-            </p>
           </div>
         </div>
 

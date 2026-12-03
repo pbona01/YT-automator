@@ -29,20 +29,23 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1040px] px-5 sm:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-medium text-[#FB923C]">{brand.community}</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
-            Choose PC or Mobile.
+          <p className="text-sm font-medium text-[#FB923C]">
+            {brand.community} · PC vs. Mobile
+          </p>
+          <h2 className="mt-3 text-balance text-3xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
+            {pricing.headline}
           </h2>
           <p className="mt-3.5 text-base leading-relaxed text-[#CBB7A4] sm:text-lg">
-            Pick the edition built for your device. One-time payment — no compulsory monthly fee.
+            Compare Full PC Studio and Mobile Agent Edition side-by-side. One-time payment — no
+            compulsory monthly fee.
           </p>
         </div>
 
-        {/* 2-Card PC vs Mobile Selection Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-2">
-          {/* Card 1: PC Edition (₦55,000 -> ₦30,000) */}
+        {/* 2-Card PC Studio vs Mobile Agent Edition Comparison Grid */}
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:mt-12 lg:grid-cols-2">
+          {/* Card 1: YT Automator Studio — Full PC Edition (₦55,000 -> ₦30,000) */}
           <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#F97316]/35 bg-[#17110D] p-6 shadow-[0_28px_80px_rgba(0,0,0,0.75)] sm:p-8">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F97316]/75 to-transparent"
@@ -51,24 +54,27 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
 
             <div className="flex items-start justify-between gap-4 border-b border-[#F5D6B8]/10 pb-5">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#FB923C] uppercase">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FB923C]">
                   <Laptop className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{pcPlan.badge}</span>
+                  <span>{pcPlan.badge} · Windows 10/11 &amp; macOS</span>
                 </p>
-                <h3 className="mt-1.5 text-2xl font-bold tracking-[-0.015em] text-[#FBF4EB]">
-                  {pcPlan.label}
+                <h3 className="mt-1.5 text-xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-2xl">
+                  {pcPlan.fullTitle}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#B8A392] sm:text-sm">
-                  {pcPlan.summary}
-                </p>
+                <p className="mt-1 text-sm font-medium text-[#FDBA74]">{pcPlan.tagline}</p>
               </div>
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F97316]/25 bg-[#1F150E]">
                 <PixelFox size={28} label="YT Automator pixel fox mascot" />
               </div>
             </div>
 
+            <p className="mt-4 text-sm leading-relaxed text-[#CBB7A4]">{pcPlan.summary}</p>
+            <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
+              {pcPlan.bestFor}
+            </p>
+
             {/* PC One-Time Slashed Price */}
-            <div className="mt-6">
+            <div className="mt-5 border-t border-[#F5D6B8]/10 pt-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-mono-tabular text-lg font-semibold text-[#8E7968] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
                   {formatNaira(pcPlan.regularPriceNgn)}
@@ -85,7 +91,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
                 for the first {pricing.totalLaunchSlots} people only.
               </p>
 
-              {/* Launch Slot Availability Bar */}
+              {/* PC Launch Slot Availability Bar */}
               <div className="mt-4 rounded-xl border border-[#F5D6B8]/10 bg-[#110C09] p-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-mono-tabular font-semibold text-[#FDBA74]">
@@ -101,7 +107,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
                   aria-valuenow={pricing.claimedLaunchSlots}
                   aria-valuemin={0}
                   aria-valuemax={pricing.totalLaunchSlots}
-                  aria-label={`${pricing.claimedLaunchSlots} of ${pricing.totalLaunchSlots} launch slots taken`}
+                  aria-label={`${pricing.claimedLaunchSlots} of ${pricing.totalLaunchSlots} PC launch slots taken`}
                 >
                   <svg
                     viewBox="0 0 100 4"
@@ -128,21 +134,21 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
               </div>
             </div>
 
-            {/* PC Deliverables */}
-            <ul className="mt-6 flex-1 space-y-3 border-t border-[#F5D6B8]/10 pt-5">
-              {pcPlan.includes.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-[#FBF4EB]"
-                >
-                  <Check
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#FB923C]"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            {/* PC Includes List */}
+            <div className="mt-5 flex-1 border-t border-[#F5D6B8]/10 pt-5">
+              <p className="text-xs font-semibold text-[#9C8776]">Includes</p>
+              <ul className="mt-3 space-y-2.5">
+                {pcPlan.includes.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#FBF4EB]">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#FB923C]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <button
               type="button"
@@ -154,7 +160,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
             </button>
           </article>
 
-          {/* Card 2: Mobile Edition (₦25,000 -> ₦15,000) */}
+          {/* Card 2: YT Automator Mobile — Agent Edition (₦25,000 -> ₦15,000 for 20 people only) */}
           <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#F5D6B8]/16 bg-[#140F0C] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] sm:p-8">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FDBA74]/40 to-transparent"
@@ -163,24 +169,27 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
 
             <div className="flex items-start justify-between gap-4 border-b border-[#F5D6B8]/10 pb-5">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#FDBA74] uppercase">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FDBA74]">
                   <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{mobilePlan.badge}</span>
+                  <span>{mobilePlan.badge} · Inside Antigravity</span>
                 </p>
-                <h3 className="mt-1.5 text-2xl font-bold tracking-[-0.015em] text-[#FBF4EB]">
-                  {mobilePlan.label}
+                <h3 className="mt-1.5 text-xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-2xl">
+                  {mobilePlan.fullTitle}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#B8A392] sm:text-sm">
-                  {mobilePlan.summary}
-                </p>
+                <p className="mt-1 text-sm font-medium text-[#FDBA74]">{mobilePlan.tagline}</p>
               </div>
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F5D6B8]/15 bg-[#1D1510] text-[#FDBA74]">
                 <Smartphone className="h-5 w-5" aria-hidden="true" />
               </div>
             </div>
 
+            <p className="mt-4 text-sm leading-relaxed text-[#CBB7A4]">{mobilePlan.summary}</p>
+            <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
+              {mobilePlan.bestFor}
+            </p>
+
             {/* Mobile One-Time Slashed Price */}
-            <div className="mt-6">
+            <div className="mt-5 border-t border-[#F5D6B8]/10 pt-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-mono-tabular text-lg font-semibold text-[#8E7968] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
                   {formatNaira(mobilePlan.regularPriceNgn)}
@@ -194,30 +203,42 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
               </div>
               <p className="mt-2 text-xs font-medium text-[#E7D8C9] sm:text-sm">
                 Slashed from {formatNaira(mobilePlan.regularPriceNgn)} to{' '}
-                {formatNaira(mobilePlan.priceNgn)} — no laptop or coding setup required.
+                {formatNaira(mobilePlan.priceNgn)} for the first {pricing.mobileTotalLaunchSlots}{' '}
+                people only.
               </p>
 
-              <div className="mt-4 rounded-xl border border-[#F5D6B8]/10 bg-[#100B08] p-3 text-xs leading-relaxed text-[#CBB7A4]">
-                <span className="font-semibold text-[#FBF4EB]">Made for smartphones:</span> Start
-                creating directly on Android or iPhone without needing a Windows or Mac computer.
+              {/* Mobile 20-Person Limited Offer Box */}
+              <div className="mt-4 rounded-xl border border-[#F97316]/25 bg-[#1B120C] p-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-mono-tabular font-semibold text-[#FDBA74]">
+                    Limited launch offer · {pricing.mobileTotalLaunchSlots} slots only
+                  </span>
+                  <span className="font-mono-tabular text-[#CBB7A4]">
+                    {formatNaira(mobilePlan.priceNgn)} one-time
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#CBB7A4]">
+                  No laptop needed for basic agent-powered creation — runs inside Antigravity with
+                  MP4 &amp; ZIP download to your phone.
+                </p>
               </div>
             </div>
 
-            {/* Mobile Deliverables */}
-            <ul className="mt-6 flex-1 space-y-3 border-t border-[#F5D6B8]/10 pt-5">
-              {mobilePlan.includes.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-[#FBF4EB]"
-                >
-                  <Check
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#FB923C]"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            {/* Mobile Includes List */}
+            <div className="mt-5 flex-1 border-t border-[#F5D6B8]/10 pt-5">
+              <p className="text-xs font-semibold text-[#9C8776]">Includes</p>
+              <ul className="mt-3 space-y-2.5">
+                {mobilePlan.includes.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm text-[#FBF4EB]">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#FB923C]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <button
               type="button"
@@ -230,9 +251,27 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
           </article>
         </div>
 
-        {/* Shared Optional Renewal & Paystack Trust Note */}
-        <div className="mx-auto mt-6 max-w-[1040px] rounded-2xl border border-[#F97316]/20 bg-[#140E0A] p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        {/* One Ecosystem. Two Ways to Create. Quick Decision Strip */}
+        <div className="mx-auto mt-6 rounded-2xl border border-[#F5D6B8]/12 bg-[#140E0A] p-6 sm:p-7">
+          <h3 className="text-base font-bold text-[#FBF4EB] sm:text-lg">
+            One ecosystem. Two ways to create.
+          </h3>
+          <div className="mt-3 grid grid-cols-1 gap-4 border-t border-[#F5D6B8]/10 pt-4 sm:grid-cols-2 sm:gap-6">
+            <div>
+              <p className="text-xs font-semibold text-[#FB923C]">PC Studio</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#D8C7B7]">
+                {pcPlan.ecosystemSummary}
+              </p>
+            </div>
+            <div className="border-t border-[#F5D6B8]/10 pt-3.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+              <p className="text-xs font-semibold text-[#FDBA74]">Mobile Agent Edition</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#D8C7B7]">
+                {mobilePlan.ecosystemSummary}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col justify-between gap-4 border-t border-[#F5D6B8]/10 pt-5 sm:flex-row sm:items-center">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#FDBA74]">
                 {pricing.optionalRenewalHeadline}

@@ -252,7 +252,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <p className="text-xs font-semibold text-[#FB923C]">
                 {selectedPlan === 'pc'
                   ? `${SITE_CONFIG.brand.community} · PC Giveaway (${SITE_CONFIG.pricing.claimedLaunchSlots}/${SITE_CONFIG.pricing.totalLaunchSlots} Slots Taken)`
-                  : `${SITE_CONFIG.brand.community} · Mobile Edition (Slashed from ${formatNaira(mobilePlan.regularPriceNgn)})`}
+                  : `${SITE_CONFIG.brand.community} · Mobile Edition (${SITE_CONFIG.pricing.mobileTotalLaunchSlots} People Only)`}
               </p>
               <h2 id="checkout-modal-title" className="mt-0.5 text-xl font-bold text-[#FBF4EB]">
                 {sandboxState ? 'Paystack Test Preview' : 'Get YT Automator'}
@@ -296,10 +296,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span className="font-mono-tabular text-xs font-medium text-[#FDBA74]">
                   {sandboxState.reference}
                 </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#9C8776]">Edition</span>
-                <span className="font-medium text-[#FBF4EB]">{sandboxState.planLabel}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#9C8776]">Edition</span>
@@ -382,7 +378,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 >
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FBF4EB] sm:text-sm">
                     <Laptop className="h-4 w-4 text-[#FB923C]" aria-hidden="true" />
-                    <span>PC Edition</span>
+                    <span>PC Studio</span>
                   </span>
                   <span className="mt-1 font-mono-tabular inline-flex items-baseline gap-1.5">
                     <span className="text-[11px] text-[#8E7968] line-through decoration-[#F97316]/75">
@@ -392,7 +388,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {formatNaira(pcPlan.priceNgn)}
                     </span>
                   </span>
-                  <span className="mt-0.5 text-[11px] text-[#9C8776]">Windows / Mac</span>
+                  <span className="mt-0.5 text-[11px] text-[#9C8776]">
+                    Windows / Mac · 24/30 left
+                  </span>
                 </button>
 
                 <button
@@ -422,7 +420,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {formatNaira(mobilePlan.priceNgn)}
                     </span>
                   </span>
-                  <span className="mt-0.5 text-[11px] text-[#9C8776]">Android / iPhone</span>
+                  <span className="mt-0.5 text-[11px] text-[#9C8776]">
+                    Antigravity · 20 people only
+                  </span>
                 </button>
               </div>
             </fieldset>
@@ -573,8 +573,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 />
                 <span>
                   {selectedPlan === 'pc'
-                    ? 'I have a Windows 10/11 or macOS computer (YT Automator PC Edition runs locally through localhost).'
-                    : 'I am selecting the Mobile Edition to create directly on my smartphone (Android / iPhone).'}
+                    ? 'I have a Windows 10/11 or macOS computer (YT Automator PC Studio runs locally through localhost).'
+                    : 'I am selecting Mobile Agent Edition to create from my phone inside Antigravity with my coding agent.'}
                 </span>
               </label>
               {fieldErrors.confirmComputer && (
