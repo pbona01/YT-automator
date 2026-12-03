@@ -151,10 +151,11 @@ export default async function handler(
       errors.whatsapp = 'Please enter a valid WhatsApp number (include country code).';
     }
 
+    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
+      errors.githubUsername = 'Enter a valid GitHub username (letters, numbers, hyphens only).';
+    }
+
     if (plan === 'pc') {
-      if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
-        errors.githubUsername = 'Enter a valid GitHub username (letters, numbers, hyphens only).';
-      }
       if (!confirmComputer) {
         errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
       }
@@ -163,11 +164,9 @@ export default async function handler(
           'Please confirm you understand a capable coding agent is needed for installation/help.';
       }
     } else {
-      if (githubRaw && !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
-        errors.githubUsername = 'Enter a valid GitHub username or leave blank for Mobile Edition.';
-      }
       if (!confirmComputer) {
-        errors.confirmComputer = 'Please confirm you are purchasing the Mobile Edition for phone use.';
+        errors.confirmComputer =
+          'Please confirm you are purchasing Mobile Agent Edition for phone creation inside Antigravity.';
       }
     }
 
@@ -246,14 +245,13 @@ export default async function handler(
               fullName: sanitizeSheetCell(fullName),
               email: sanitizeSheetCell(email),
               whatsapp: sanitizeSheetCell(whatsapp),
-              githubUsername: sanitizeSheetCell(plan === 'mobile' ? githubRaw || 'N/A (Mobile)' : githubRaw),
+              githubUsername: sanitizeSheetCell(githubRaw),
               paymentReference: sanitizeSheetCell(reference),
               amountExpected: planConfig.amountNgn,
               amountPaid: 0,
               paymentStatus: 'Pending (Not Paid)',
               paymentDate: '',
-              githubInvitationStatus:
-                plan === 'mobile' ? 'N/A (Mobile)' : 'Not Sent Yet',
+              githubInvitationStatus: 'Not Sent Yet',
               communityAccessStatus: 'Not Added Yet',
               paymentType: planConfig.sheetPlanLabel,
               notes: sanitizeSheetCell(utmSummary),
@@ -311,7 +309,7 @@ export default async function handler(
             planLabel: planConfig.label,
             fullName,
             whatsapp,
-            githubUsername: plan === 'mobile' ? githubRaw || 'N/A (Mobile)' : githubRaw,
+            githubUsername: githubRaw,
             utm,
             product: planConfig.productName,
           },

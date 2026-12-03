@@ -77,7 +77,7 @@ export interface CustomerOrderRecord {
   paymentStatus: 'Pending' | 'Paid' | 'Failed';
   paymentDate: string;
   welcomeEmailStatus: 'Not Sent' | 'Sent' | 'Failed' | 'Skipped (Unconfigured)';
-  githubInvitationStatus: 'Pending Manual Invite' | 'N/A (Mobile)';
+  githubInvitationStatus: 'Pending Manual Invite';
   communityAccessStatus: 'Pending Bene Mentorship Approval';
   paymentType: string;
   notes: string;
@@ -140,12 +140,12 @@ export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationRe
     errors.whatsapp = 'Please enter a valid WhatsApp phone number with country code.';
   }
 
-  if (plan === 'pc') {
-    if (!GITHUB_USERNAME_REGEX.test(githubUsername)) {
-      errors.githubUsername =
-        'Enter a valid GitHub username (letters, numbers, and single hyphens, no @ symbol).';
-    }
+  if (!GITHUB_USERNAME_REGEX.test(githubUsername)) {
+    errors.githubUsername =
+      'Enter a valid GitHub username (letters, numbers, and single hyphens, no @ symbol).';
+  }
 
+  if (plan === 'pc') {
     if (raw.confirmComputer !== true) {
       errors.confirmComputer =
         'Please confirm you have a Windows 10/11 or macOS computer to run YT Automator locally.';
@@ -156,14 +156,9 @@ export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationRe
         'Please confirm you understand a capable coding agent (e.g. Codex, Claude Code, or Cursor) is needed for setup.';
     }
   } else {
-    if (githubUsername && !GITHUB_USERNAME_REGEX.test(githubUsername)) {
-      errors.githubUsername =
-        'Enter a valid GitHub username or leave it blank for the Mobile Edition.';
-    }
-
     if (raw.confirmComputer !== true) {
       errors.confirmComputer =
-        'Please confirm you are purchasing the Mobile Edition for smartphone use.';
+        'Please confirm you are purchasing the Mobile Edition for phone creation inside Antigravity.';
     }
   }
 
@@ -205,7 +200,7 @@ export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationRe
       firstName,
       email,
       whatsapp,
-      githubUsername: plan === 'mobile' ? githubUsername || 'N/A (Mobile)' : githubUsername,
+      githubUsername,
       utm,
     },
   };
@@ -511,8 +506,7 @@ export class FulfillmentCoordinator {
       paymentStatus: 'Pending',
       paymentDate: '',
       welcomeEmailStatus: 'Not Sent',
-      githubInvitationStatus:
-        data.plan === 'mobile' ? 'N/A (Mobile)' : 'Pending Manual Invite',
+      githubInvitationStatus: 'Pending Manual Invite',
       communityAccessStatus: 'Pending Bene Mentorship Approval',
       paymentType: planPricing.sheetPlanLabel,
       notes: utmSummary ? `UTM: ${utmSummary}` : '',
@@ -564,18 +558,14 @@ export class FulfillmentCoordinator {
           fullName: params.fallbackCustomer?.fullName || 'Creator',
           email: params.fallbackCustomer?.email || '',
           whatsapp: params.fallbackCustomer?.whatsapp || '',
-          githubUsername:
-            resolvedPlan === 'mobile'
-              ? params.fallbackCustomer?.githubUsername || 'N/A (Mobile)'
-              : params.fallbackCustomer?.githubUsername || '',
+          githubUsername: params.fallbackCustomer?.githubUsername || '',
           paymentReference,
           amountExpected: planPricing.amountNgn,
           amountPaid: params.amountPaidNgn,
           paymentStatus: 'Paid',
           paymentDate: paidDate,
           welcomeEmailStatus: 'Not Sent',
-          githubInvitationStatus:
-            resolvedPlan === 'mobile' ? 'N/A (Mobile)' : 'Pending Manual Invite',
+          githubInvitationStatus: 'Pending Manual Invite',
           communityAccessStatus: 'Pending Bene Mentorship Approval',
           paymentType: planPricing.sheetPlanLabel,
           notes: 'Recovered from Paystack metadata',

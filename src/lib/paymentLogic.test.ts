@@ -184,8 +184,8 @@ test('FulfillmentCoordinator deduplicates repeated webhook confirmations and wel
   assert.equal(coordinator.acquireWelcomeEmailLock(ref), false);
 });
 
-test('Mobile Edition validates without GitHub/coding-agent and enforces 1,500,000 kobo (₦15,000)', () => {
-  const res = validateCheckoutInput({
+test('Mobile Edition requires GitHub username, skips coding-agent checkbox, and enforces 1,500,000 kobo (₦15,000)', () => {
+  const missingGh = validateCheckoutInput({
     plan: 'mobile',
     fullName: 'Chidi Eze',
     email: 'chidi@example.com',
@@ -193,10 +193,22 @@ test('Mobile Edition validates without GitHub/coding-agent and enforces 1,500,00
     confirmComputer: true,
     confirmApiSeparate: true,
   });
+  assert.equal(missingGh.valid, false);
+  assert.ok(missingGh.errors.githubUsername);
+
+  const res = validateCheckoutInput({
+    plan: 'mobile',
+    fullName: 'Chidi Eze',
+    email: 'chidi@example.com',
+    whatsapp: '+2348011112222',
+    githubUsername: '@chidi-mobile',
+    confirmComputer: true,
+    confirmApiSeparate: true,
+  });
 
   assert.equal(res.valid, true);
   assert.equal(res.data?.plan, 'mobile');
-  assert.equal(res.data?.githubUsername, 'N/A (Mobile)');
+  assert.equal(res.data?.githubUsername, 'chidi-mobile');
 
   const ref = generatePaymentReference();
   assert.equal(

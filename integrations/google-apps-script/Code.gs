@@ -163,10 +163,7 @@ function processOrderEvent(action, rec) {
         rec.paymentType ||
           (expectedAmount === 15000 ? 'Mobile Edition — ₦15,000 (1-Time)' : 'PC Edition — ₦30,000 (1-Time)')
       );
-      const githubInviteLabel = sanitizeText(
-        rec.githubInvitationStatus ||
-          (String(rec.githubUsername || '').indexOf('Mobile') !== -1 ? 'N/A (Mobile)' : 'Not Sent Yet')
-      );
+      const githubInviteLabel = sanitizeText(rec.githubInvitationStatus || 'Not Sent Yet');
 
       const rowValues = [
         formatReadableDate(rec.dateRegistered || new Date().toISOString()),

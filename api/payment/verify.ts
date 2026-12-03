@@ -219,18 +219,13 @@ export default async function handler(
               fullName: sanitizeSheetCell(tx.metadata?.fullName || ''),
               email: sanitizeSheetCell(tx.customer?.email || ''),
               whatsapp: sanitizeSheetCell(tx.metadata?.whatsapp || ''),
-              githubUsername: sanitizeSheetCell(
-                plan === 'mobile'
-                  ? tx.metadata?.githubUsername || 'N/A (Mobile)'
-                  : tx.metadata?.githubUsername || ''
-              ),
+              githubUsername: sanitizeSheetCell(tx.metadata?.githubUsername || ''),
               paymentReference: sanitizeSheetCell(reference),
               amountExpected: planConfig.amountNgn,
               amountPaid: amountPaidNgn,
               paymentStatus: 'Paid',
               paymentDate: sanitizeSheetCell(paidDate),
-              githubInvitationStatus:
-                plan === 'mobile' ? 'N/A (Mobile)' : 'Not Sent Yet',
+              githubInvitationStatus: 'Not Sent Yet',
               communityAccessStatus: 'Not Added Yet',
               paymentType: planConfig.sheetPlanLabel,
               notes: '',
@@ -267,10 +262,7 @@ export default async function handler(
       reference,
       fullName: tx.metadata?.fullName || '',
       email: tx.customer?.email || '',
-      githubUsername:
-        plan === 'mobile'
-          ? tx.metadata?.githubUsername || 'N/A (Mobile)'
-          : tx.metadata?.githubUsername || '',
+      githubUsername: tx.metadata?.githubUsername || '',
       amountPaidNgn,
       paymentDate: paidDate,
       welcomeEmailStatus: 'Skipped (Unconfigured)',

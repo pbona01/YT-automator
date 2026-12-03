@@ -92,10 +92,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       errors.whatsapp = 'Enter a valid WhatsApp number (include country code).';
     }
     const cleanedGh = githubUsername.trim().replace(/^@+/, '');
+    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(cleanedGh)) {
+      errors.githubUsername = 'Enter a valid GitHub username (e.g. janedoe).';
+    }
     if (selectedPlan === 'pc') {
-      if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(cleanedGh)) {
-        errors.githubUsername = 'Enter a valid GitHub username (e.g. janedoe).';
-      }
       if (!confirmComputer) {
         errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
       }
@@ -106,7 +106,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     } else {
       if (!confirmComputer) {
         errors.confirmComputer =
-          'Please confirm you are purchasing the Mobile Edition for phone use.';
+          'Please confirm you are purchasing Mobile Agent Edition for phone creation inside Antigravity.';
       }
     }
     if (!confirmApiSeparate) {
@@ -138,8 +138,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           fullName: fullName.trim(),
           email: email.trim(),
           whatsapp: whatsapp.trim(),
-          githubUsername:
-            selectedPlan === 'pc' ? githubUsername.trim().replace(/^@+/, '') : '',
+          githubUsername: githubUsername.trim().replace(/^@+/, ''),
           confirmComputer,
           confirmAgent: selectedPlan === 'pc' ? confirmAgent : true,
           confirmApiSeparate,
@@ -493,41 +492,39 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            {selectedPlan === 'pc' && (
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label htmlFor="checkout-github" className="block text-xs font-medium text-[#D8C7B7]">
-                    GitHub username (for private repository access)
-                  </label>
-                  <a
-                    href="https://github.com/signup"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
-                  >
-                    <span>Create free GitHub</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                </div>
-                <input
-                  id="checkout-github"
-                  type="text"
-                  autoComplete="username"
-                  value={githubUsername}
-                  onChange={(e) => {
-                    setGithubUsername(e.target.value);
-                    if (fieldErrors.githubUsername) {
-                      setFieldErrors((p) => ({ ...p, githubUsername: '' }));
-                    }
-                  }}
-                  placeholder="your-github-username"
-                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
-                />
-                {fieldErrors.githubUsername && (
-                  <p className="mt-1 text-xs text-red-400">{fieldErrors.githubUsername}</p>
-                )}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="checkout-github" className="block text-xs font-medium text-[#D8C7B7]">
+                  GitHub username (for private repository access)
+                </label>
+                <a
+                  href="https://github.com/signup"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
+                >
+                  <span>Create free GitHub</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
               </div>
-            )}
+              <input
+                id="checkout-github"
+                type="text"
+                autoComplete="username"
+                value={githubUsername}
+                onChange={(e) => {
+                  setGithubUsername(e.target.value);
+                  if (fieldErrors.githubUsername) {
+                    setFieldErrors((p) => ({ ...p, githubUsername: '' }));
+                  }
+                }}
+                placeholder="your-github-username"
+                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
+              />
+              {fieldErrors.githubUsername && (
+                <p className="mt-1 text-xs text-red-400">{fieldErrors.githubUsername}</p>
+              )}
+            </div>
 
             {/* Order Summary */}
             <div className="border-y border-[#F5D6B8]/10 py-4">
@@ -660,9 +657,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </button>
 
             <p className="text-center text-xs text-[#9C8776]">
-              {selectedPlan === 'pc'
-                ? 'Redirects to Paystack’s hosted checkout. Single-account GitHub access only.'
-                : 'Redirects to Paystack’s hosted checkout. Mobile onboarding details sent after confirmation.'}
+              Redirects to Paystack’s hosted checkout. Single-account GitHub access only.
             </p>
           </form>
         )}

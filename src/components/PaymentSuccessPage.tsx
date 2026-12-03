@@ -185,7 +185,7 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                   {formatNaira(result.amountPaidNgn || SITE_CONFIG.pricing.initialPriceNgn)}
                 </span>
               </div>
-              {result.githubUsername && result.githubUsername !== 'N/A (Mobile)' && (
+              {result.githubUsername && (
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[#9C8776]">GitHub Username Submitted</span>
                   <span className="font-mono-tabular text-[#E7D8C9]">{result.githubUsername}</span>
@@ -210,10 +210,9 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#CBB7A4]">
                   Save your order reference above. We will use{' '}
-                  <span className="font-medium text-[#FBF4EB]">{result.email}</span>{' '}
-                  {result.plan === 'mobile'
-                    ? 'and your submitted WhatsApp number to send your Mobile Edition access and onboarding details.'
-                    : 'and your submitted GitHub username to send your private repository invite and onboarding details.'}
+                  <span className="font-medium text-[#FBF4EB]">{result.email}</span> and your
+                  submitted GitHub username to send your private repository invite and onboarding
+                  details.
                 </p>
               </div>
             ) : (
@@ -251,14 +250,15 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                 {result.plan === 'mobile' ? (
                   <>
                     <li>
-                      <strong className="text-[#FBF4EB]">2. Mobile Edition onboarding:</strong>{' '}
-                      Your mobile access and setup walkthrough will be shared using the WhatsApp
-                      number and email you submitted at checkout.
+                      <strong className="text-[#FBF4EB]">2. Private GitHub repository invite:</strong>{' '}
+                      Your private repository invitation is sent to the GitHub username you
+                      submitted. Access is for your approved account only and includes 1 month of
+                      free updates.
                     </li>
                     <li>
-                      <strong className="text-[#FBF4EB]">3. Start creating on your phone:</strong>{' '}
-                      Follow the Mobile Edition guide inside Bene Mentorship to get running right on
-                      your phone.
+                      <strong className="text-[#FBF4EB]">3. Launch inside Antigravity on your phone:</strong>{' '}
+                      Follow the Mobile Agent Edition guide inside Bene Mentorship to open YT
+                      Automator Mobile in Antigravity and start rendering MP4s &amp; ZIP exports.
                     </li>
                   </>
                 ) : (
