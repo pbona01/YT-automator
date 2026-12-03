@@ -156,8 +156,17 @@ function processOrderEvent(action, rec) {
     if (existingRowIndex === -1) {
       const statusText =
         action === 'mark_paid' ? 'Paid' : sanitizeText(rec.paymentStatus || 'Pending (Not Paid)');
-      const paidAmount = statusText === 'Paid' ? Number(rec.amountPaid || 30000) : Number(rec.amountPaid || 0);
+      const expectedAmount = Number(rec.amountExpected || 30000);
+      const paidAmount = statusText === 'Paid' ? Number(rec.amountPaid || expectedAmount) : Number(rec.amountPaid || 0);
       const paidDate = statusText === 'Paid' ? formatReadableDate(rec.paymentDate || new Date().toISOString()) : '';
+      const planLabel = sanitizeText(
+        rec.paymentType ||
+          (expectedAmount === 15000 ? 'Mobile Edition — ₦15,000 (1-Time)' : 'PC Edition — ₦30,000 (1-Time)')
+      );
+      const githubInviteLabel = sanitizeText(
+        rec.githubInvitationStatus ||
+          (String(rec.githubUsername || '').indexOf('Mobile') !== -1 ? 'N/A (Mobile)' : 'Not Sent Yet')
+      );
 
       const rowValues = [
         formatReadableDate(rec.dateRegistered || new Date().toISOString()),
@@ -166,13 +175,13 @@ function processOrderEvent(action, rec) {
         sanitizeText(rec.whatsapp),
         sanitizeText(rec.githubUsername),
         sanitizeText(paymentReference),
-        Number(rec.amountExpected || 30000),
+        expectedAmount,
         paidAmount,
         statusText,
         paidDate,
-        'Not Sent Yet',
+        githubInviteLabel,
         'Not Added Yet',
-        '₦30,000 Giveaway (1-Time)',
+        planLabel,
         sanitizeText(rec.notes || ''),
       ];
       sheet.appendRow(rowValues);
@@ -189,7 +198,8 @@ function processOrderEvent(action, rec) {
 
     if (action === 'mark_paid') {
       const alreadyPaid = String(current[8]).trim() === 'Paid';
-      const updatedAmountPaid = Number(rec.amountPaid || current[7] || 30000);
+      const fallbackExpected = Number(current[6] || rec.amountExpected || 30000);
+      const updatedAmountPaid = Number(rec.amountPaid || current[7] || fallbackExpected);
       const updatedPaymentDate = alreadyPaid
         ? current[9]
         : formatReadableDate(rec.paymentDate || new Date().toISOString());

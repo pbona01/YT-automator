@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import {
   EXPECTED_INITIAL_AMOUNT_KOBO,
   FulfillmentCoordinator,
+  PLAN_PRICING,
   buildWelcomeEmail,
   escapeHtml,
   generatePaymentReference,
@@ -169,7 +170,7 @@ test('FulfillmentCoordinator deduplicates repeated webhook confirmations and wel
   });
   assert.equal(first.alreadyPaid, false);
   assert.equal(first.record.paymentStatus, 'Paid');
-  assert.equal(first.record.paymentType, 'One-Time Payment');
+  assert.equal(first.record.paymentType, PLAN_PRICING.pc.sheetPlanLabel);
 
   const second = coordinator.markOrderPaid(ref, {
     amountPaidNgn: 30000,
@@ -181,4 +182,49 @@ test('FulfillmentCoordinator deduplicates repeated webhook confirmations and wel
   assert.equal(coordinator.acquireWelcomeEmailLock(ref), false);
   coordinator.releaseWelcomeEmailLock(ref, 'Sent');
   assert.equal(coordinator.acquireWelcomeEmailLock(ref), false);
+});
+
+test('Mobile Edition validates without GitHub/coding-agent and enforces 1,500,000 kobo (₦15,000)', () => {
+  const res = validateCheckoutInput({
+    plan: 'mobile',
+    fullName: 'Chidi Eze',
+    email: 'chidi@example.com',
+    whatsapp: '+2348011112222',
+    confirmComputer: true,
+    confirmApiSeparate: true,
+  });
+
+  assert.equal(res.valid, true);
+  assert.equal(res.data?.plan, 'mobile');
+  assert.equal(res.data?.githubUsername, 'N/A (Mobile)');
+
+  const ref = generatePaymentReference();
+  assert.equal(
+    validatePaystackTransaction(
+      {
+        reference: ref,
+        status: 'success',
+        amount: 1500000,
+        currency: 'NGN',
+        metadata: { plan: 'mobile' },
+      },
+      ref
+    ).valid,
+    true
+  );
+
+  // Paying Mobile price (₦15,000) for a PC plan must be rejected
+  assert.equal(
+    validatePaystackTransaction(
+      {
+        reference: ref,
+        status: 'success',
+        amount: 1500000,
+        currency: 'NGN',
+        metadata: { plan: 'pc' },
+      },
+      ref
+    ).valid,
+    false
+  );
 });

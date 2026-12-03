@@ -19,7 +19,7 @@ import {
   TERMS_PAGE,
   resolvePolicySlug,
 } from '@/src/config/policyContent';
-import { SITE_CONFIG } from '@/src/config/siteConfig';
+import { SITE_CONFIG, type CheckoutPlanId } from '@/src/config/siteConfig';
 import { captureUtmParams, initTikTokPixel } from '@/src/lib/analytics';
 
 interface RouteState {
@@ -43,6 +43,7 @@ function readCurrentRoute(): RouteState {
 export default function App() {
   const [route, setRoute] = useState<RouteState>(readCurrentRoute);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlanId>('pc');
   const [supportEmail, setSupportEmail] = useState<string>(SITE_CONFIG.support.email);
   const [supportWhatsapp, setSupportWhatsapp] = useState<string>(SITE_CONFIG.support.whatsappUrl);
 
@@ -126,9 +127,15 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleOpenCheckout = useCallback(() => {
+  const handleOpenCheckout = useCallback((plan?: CheckoutPlanId) => {
+    const safePlan: CheckoutPlanId = plan === 'mobile' ? 'mobile' : 'pc';
+    setCheckoutPlan(safePlan);
     setCheckoutOpen(true);
   }, []);
+
+  const handleOpenDefaultCheckout = useCallback(() => {
+    handleOpenCheckout('pc');
+  }, [handleOpenCheckout]);
 
   const handleSeeWhatItCreates = useCallback(() => {
     const showcase = document.getElementById('storyboard');
@@ -171,7 +178,7 @@ export default function App() {
     <div className="min-h-screen bg-[#090706] text-[#FBF4EB]">
       <main>
         <HeroSection
-          onOpenCheckout={handleOpenCheckout}
+          onOpenCheckout={handleOpenDefaultCheckout}
           onSeeWhatItCreates={handleSeeWhatItCreates}
         />
         <FeaturesSection />
@@ -183,7 +190,7 @@ export default function App() {
         <PricingSection onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
         <FinalCtaAndFooter
-          onOpenCheckout={handleOpenCheckout}
+          onOpenCheckout={handleOpenDefaultCheckout}
           onNavigate={navigateTo}
           supportEmail={supportEmail}
           supportWhatsapp={supportWhatsapp}
@@ -192,6 +199,7 @@ export default function App() {
 
       <CheckoutModal
         open={checkoutOpen}
+        initialPlan={checkoutPlan}
         onClose={() => setCheckoutOpen(false)}
         onNavigateToSuccess={handleNavigateToSuccess}
       />

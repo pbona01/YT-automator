@@ -1,9 +1,31 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const EXPECTED_AMOUNT_NGN = 30000;
-const EXPECTED_AMOUNT_KOBO = 3000000;
 const EXPECTED_CURRENCY = 'NGN';
+
+type PlanId = 'pc' | 'mobile';
+
+const PLAN_CONFIG: Record<
+  PlanId,
+  { amountNgn: number; amountKobo: number; label: string; sheetPlanLabel: string }
+> = {
+  pc: {
+    amountNgn: 30000,
+    amountKobo: 3000000,
+    label: 'PC Edition',
+    sheetPlanLabel: 'PC Edition — ₦30,000 (1-Time)',
+  },
+  mobile: {
+    amountNgn: 15000,
+    amountKobo: 1500000,
+    label: 'Mobile Edition',
+    sheetPlanLabel: 'Mobile Edition — ₦15,000 (1-Time)',
+  },
+};
+
+function normalizePlan(value: unknown): PlanId {
+  return typeof value === 'string' && value.trim().toLowerCase() === 'mobile' ? 'mobile' : 'pc';
+}
 
 interface VercelRequest extends IncomingMessage {
   body?: unknown;
@@ -17,6 +39,8 @@ interface PaystackTransactionPayload {
   paid_at?: string;
   customer?: { email?: string };
   metadata?: {
+    plan?: string;
+    planLabel?: string;
     fullName?: string;
     whatsapp?: string;
     githubUsername?: string;
@@ -117,10 +141,13 @@ export default async function handler(
 
     const tx = eventBody.data;
     const reference = (tx.reference || '').trim();
+    const plan = normalizePlan(tx.metadata?.plan);
+    const planConfig = PLAN_CONFIG[plan];
+
     if (
       !/^[A-Za-z0-9_-]{8,80}$/.test(reference) ||
       tx.status !== 'success' ||
-      Number(tx.amount) !== EXPECTED_AMOUNT_KOBO ||
+      Number(tx.amount) !== planConfig.amountKobo ||
       (tx.currency || '').toUpperCase() !== EXPECTED_CURRENCY
     ) {
       sendJson(res, 400, { ok: false, error: 'Invalid Paystack charge payload.' });
@@ -128,7 +155,7 @@ export default async function handler(
     }
 
     const paidDate = tx.paid_at || new Date().toISOString();
-    const amountPaidNgn = Math.round((tx.amount || EXPECTED_AMOUNT_KOBO) / 100);
+    const amountPaidNgn = Math.round((tx.amount || planConfig.amountKobo) / 100);
 
     const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
     const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
@@ -152,15 +179,20 @@ export default async function handler(
             fullName: sanitizeSheetCell(tx.metadata?.fullName || ''),
             email: sanitizeSheetCell(tx.customer?.email || ''),
             whatsapp: sanitizeSheetCell(tx.metadata?.whatsapp || ''),
-            githubUsername: sanitizeSheetCell(tx.metadata?.githubUsername || ''),
+            githubUsername: sanitizeSheetCell(
+              plan === 'mobile'
+                ? tx.metadata?.githubUsername || 'N/A (Mobile)'
+                : tx.metadata?.githubUsername || ''
+            ),
             paymentReference: sanitizeSheetCell(reference),
-            amountExpected: EXPECTED_AMOUNT_NGN,
+            amountExpected: planConfig.amountNgn,
             amountPaid: amountPaidNgn,
             paymentStatus: 'Paid',
             paymentDate: sanitizeSheetCell(paidDate),
-            githubInvitationStatus: 'Pending Manual Invite',
-            communityAccessStatus: 'Pending Bene Mentorship Onboarding (1 Month Free)',
-            paymentType: 'One-Time Payment (Optional ₦5,000/mo after month 1)',
+            githubInvitationStatus:
+              plan === 'mobile' ? 'N/A (Mobile)' : 'Not Sent Yet',
+            communityAccessStatus: 'Not Added Yet',
+            paymentType: planConfig.sheetPlanLabel,
             notes: '',
           },
         }),

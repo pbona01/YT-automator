@@ -7,12 +7,12 @@ import { createServer as createViteServer } from 'vite';
 import { SITE_CONFIG } from './src/config/siteConfig.ts';
 import {
   EXPECTED_CURRENCY,
-  EXPECTED_INITIAL_AMOUNT_KOBO,
-  EXPECTED_INITIAL_AMOUNT_NGN,
   FulfillmentCoordinator,
+  PLAN_PRICING,
   buildWelcomeEmail,
   generatePaymentReference,
   isValidPaymentReference,
+  normalizeCheckoutPlan,
   sanitizeSheetCell,
   validateCheckoutInput,
   validatePaystackTransaction,
@@ -210,11 +210,14 @@ async function fulfillConfirmedPayment(
 }> {
   const reference = tx.reference!;
   const paidDate = tx.paid_at || new Date().toISOString();
-  const amountPaidNgn = Math.round((tx.amount || EXPECTED_INITIAL_AMOUNT_KOBO) / 100);
+  const plan = normalizeCheckoutPlan(tx.metadata?.plan);
+  const planPricing = PLAN_PRICING[plan];
+  const amountPaidNgn = Math.round((tx.amount || planPricing.amountKobo) / 100);
 
   const { record } = coordinator.markOrderPaid(reference, {
     amountPaidNgn,
     paymentDate: paidDate,
+    plan,
     fallbackCustomer: {
       fullName: tx.metadata?.fullName,
       email: tx.customer?.email,
@@ -323,6 +326,7 @@ async function startServer() {
     }
 
     const customer = validation.data;
+    const planPricing = PLAN_PRICING[customer.plan];
     const reference = generatePaymentReference('YTA');
     const paystackSecretKey = (process.env.PAYSTACK_SECRET_KEY || '').trim();
     const isLivePaystack = Boolean(paystackSecretKey);
@@ -337,9 +341,11 @@ async function startServer() {
       return res.status(200).json({
         ok: true,
         mode: 'sandbox_preview',
+        plan: customer.plan,
+        planLabel: planPricing.label,
         reference,
-        amountNgn: EXPECTED_INITIAL_AMOUNT_NGN,
-        amountKobo: EXPECTED_INITIAL_AMOUNT_KOBO,
+        amountNgn: planPricing.amountNgn,
+        amountKobo: planPricing.amountKobo,
         currency: EXPECTED_CURRENCY,
         customerEmail: customer.email,
         callbackUrl,
@@ -355,16 +361,18 @@ async function startServer() {
         },
         body: JSON.stringify({
           email: customer.email,
-          amount: EXPECTED_INITIAL_AMOUNT_KOBO, // Strictly server-controlled: ₦30,000 = 3,000,000 kobo
+          amount: planPricing.amountKobo, // Strictly server-controlled per edition
           currency: EXPECTED_CURRENCY,
           reference,
           callback_url: callbackUrl,
           metadata: {
+            plan: customer.plan,
+            planLabel: planPricing.label,
             fullName: customer.fullName,
             whatsapp: customer.whatsapp,
             githubUsername: customer.githubUsername,
             utm: customer.utm,
-            product: 'YT Automator — Bene Mentorship (One-Time Payment)',
+            product: `YT Automator (${planPricing.label}) — Bene Mentorship (One-Time Payment)`,
           },
         }),
       });
@@ -385,9 +393,11 @@ async function startServer() {
       return res.status(200).json({
         ok: true,
         mode: 'paystack',
+        plan: customer.plan,
+        planLabel: planPricing.label,
         reference: data.data.reference || reference,
         authorizationUrl: data.data.authorization_url,
-        amountNgn: EXPECTED_INITIAL_AMOUNT_NGN,
+        amountNgn: planPricing.amountNgn,
       });
     } catch {
       return res.status(502).json({
@@ -418,21 +428,24 @@ async function startServer() {
       return res.status(200).json({ ok: true, reference, status: 'failed' });
     }
 
+    const orderPlanPricing = PLAN_PRICING[order.plan];
     const tx: PaystackTransactionPayload = {
       reference,
       status: 'success',
-      amount: EXPECTED_INITIAL_AMOUNT_KOBO,
+      amount: orderPlanPricing.amountKobo,
       currency: EXPECTED_CURRENCY,
       paid_at: new Date().toISOString(),
       customer: { email: order.email },
       metadata: {
+        plan: order.plan,
+        planLabel: orderPlanPricing.label,
         fullName: order.fullName,
         whatsapp: order.whatsapp,
         githubUsername: order.githubUsername,
       },
     };
 
-    const validation = validatePaystackTransaction(tx, reference);
+    const validation = validatePaystackTransaction(tx, reference, order.plan);
     if (!validation.valid) {
       return res.status(400).json({ ok: false, error: validation.reason });
     }
@@ -484,6 +497,8 @@ async function startServer() {
         ok: true,
         verified: true,
         testMode: true,
+        plan: order.plan,
+        planLabel: PLAN_PRICING[order.plan].label,
         reference: order.paymentReference,
         fullName: order.fullName,
         email: order.email,
@@ -540,6 +555,8 @@ async function startServer() {
         ok: true,
         verified: true,
         testMode: false,
+        plan: record.plan,
+        planLabel: PLAN_PRICING[record.plan].label,
         reference: record.paymentReference,
         fullName: record.fullName,
         email: record.email,

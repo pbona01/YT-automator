@@ -1,9 +1,31 @@
 import crypto from 'node:crypto';
-import { SITE_CONFIG } from '../config/siteConfig';
+import { SITE_CONFIG, type CheckoutPlanId } from '../config/siteConfig';
 
 export const EXPECTED_INITIAL_AMOUNT_KOBO = SITE_CONFIG.pricing.initialPriceKobo; // 3,000,000 kobo = ₦30,000
 export const EXPECTED_INITIAL_AMOUNT_NGN = SITE_CONFIG.pricing.initialPriceNgn;
 export const EXPECTED_CURRENCY = 'NGN';
+
+export const PLAN_PRICING: Record<
+  CheckoutPlanId,
+  { amountNgn: number; amountKobo: number; label: string; sheetPlanLabel: string }
+> = {
+  pc: {
+    amountNgn: SITE_CONFIG.pricing.plans.pc.priceNgn,
+    amountKobo: SITE_CONFIG.pricing.plans.pc.priceKobo,
+    label: SITE_CONFIG.pricing.plans.pc.label,
+    sheetPlanLabel: SITE_CONFIG.pricing.plans.pc.sheetPlanLabel,
+  },
+  mobile: {
+    amountNgn: SITE_CONFIG.pricing.plans.mobile.priceNgn,
+    amountKobo: SITE_CONFIG.pricing.plans.mobile.priceKobo,
+    label: SITE_CONFIG.pricing.plans.mobile.label,
+    sheetPlanLabel: SITE_CONFIG.pricing.plans.mobile.sheetPlanLabel,
+  },
+};
+
+export function normalizeCheckoutPlan(value: unknown): CheckoutPlanId {
+  return typeof value === 'string' && value.trim().toLowerCase() === 'mobile' ? 'mobile' : 'pc';
+}
 
 export interface UtmAttribution {
   utm_source?: string;
@@ -15,17 +37,19 @@ export interface UtmAttribution {
 }
 
 export interface CheckoutInput {
+  plan?: CheckoutPlanId;
   fullName: string;
   email: string;
   whatsapp: string;
-  githubUsername: string;
+  githubUsername?: string;
   confirmComputer: boolean;
-  confirmAgent: boolean;
+  confirmAgent?: boolean;
   confirmApiSeparate: boolean;
   utm?: UtmAttribution;
 }
 
 export interface SanitizedCheckoutData {
+  plan: CheckoutPlanId;
   fullName: string;
   firstName: string;
   email: string;
@@ -42,6 +66,7 @@ export interface ValidationResult {
 
 export interface CustomerOrderRecord {
   dateRegistered: string;
+  plan: CheckoutPlanId;
   fullName: string;
   email: string;
   whatsapp: string;
@@ -52,9 +77,9 @@ export interface CustomerOrderRecord {
   paymentStatus: 'Pending' | 'Paid' | 'Failed';
   paymentDate: string;
   welcomeEmailStatus: 'Not Sent' | 'Sent' | 'Failed' | 'Skipped (Unconfigured)';
-  githubInvitationStatus: 'Pending Manual Invite';
+  githubInvitationStatus: 'Pending Manual Invite' | 'N/A (Mobile)';
   communityAccessStatus: 'Pending Bene Mentorship Approval';
-  paymentType: 'One-Time Payment';
+  paymentType: string;
   notes: string;
   sheetSyncStatus?: 'Synced' | 'Pending Retry' | 'Unconfigured';
   testMode?: boolean;
@@ -70,6 +95,8 @@ export interface PaystackTransactionPayload {
     email?: string;
   };
   metadata?: {
+    plan?: CheckoutPlanId;
+    planLabel?: string;
     fullName?: string;
     whatsapp?: string;
     githubUsername?: string;
@@ -91,6 +118,7 @@ const REFERENCE_REGEX = /^[A-Za-z0-9_-]{8,64}$/;
 export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationResult {
   const errors: Record<string, string> = {};
 
+  const plan = normalizeCheckoutPlan(raw.plan);
   const fullName = typeof raw.fullName === 'string' ? raw.fullName.trim().replace(/\s+/g, ' ') : '';
   const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : '';
   const whatsapp = typeof raw.whatsapp === 'string' ? raw.whatsapp.trim() : '';
@@ -112,19 +140,31 @@ export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationRe
     errors.whatsapp = 'Please enter a valid WhatsApp phone number with country code.';
   }
 
-  if (!GITHUB_USERNAME_REGEX.test(githubUsername)) {
-    errors.githubUsername =
-      'Enter a valid GitHub username (letters, numbers, and single hyphens, no @ symbol).';
-  }
+  if (plan === 'pc') {
+    if (!GITHUB_USERNAME_REGEX.test(githubUsername)) {
+      errors.githubUsername =
+        'Enter a valid GitHub username (letters, numbers, and single hyphens, no @ symbol).';
+    }
 
-  if (raw.confirmComputer !== true) {
-    errors.confirmComputer =
-      'Please confirm you have a Windows 10/11 or macOS computer to run YT Automator locally.';
-  }
+    if (raw.confirmComputer !== true) {
+      errors.confirmComputer =
+        'Please confirm you have a Windows 10/11 or macOS computer to run YT Automator locally.';
+    }
 
-  if (raw.confirmAgent !== true) {
-    errors.confirmAgent =
-      'Please confirm you understand a capable coding agent (e.g. Codex, Claude Code, or Cursor) is needed for setup.';
+    if (raw.confirmAgent !== true) {
+      errors.confirmAgent =
+        'Please confirm you understand a capable coding agent (e.g. Codex, Claude Code, or Cursor) is needed for setup.';
+    }
+  } else {
+    if (githubUsername && !GITHUB_USERNAME_REGEX.test(githubUsername)) {
+      errors.githubUsername =
+        'Enter a valid GitHub username or leave it blank for the Mobile Edition.';
+    }
+
+    if (raw.confirmComputer !== true) {
+      errors.confirmComputer =
+        'Please confirm you are purchasing the Mobile Edition for smartphone use.';
+    }
   }
 
   if (raw.confirmApiSeparate !== true) {
@@ -160,11 +200,12 @@ export function validateCheckoutInput(raw: Partial<CheckoutInput>): ValidationRe
     valid: true,
     errors: {},
     data: {
+      plan,
       fullName,
       firstName,
       email,
       whatsapp,
-      githubUsername,
+      githubUsername: plan === 'mobile' ? githubUsername || 'N/A (Mobile)' : githubUsername,
       utm,
     },
   };
@@ -222,7 +263,8 @@ export interface TransactionValidationResult {
  */
 export function validatePaystackTransaction(
   tx: PaystackTransactionPayload,
-  expectedReference?: string
+  expectedReference?: string,
+  expectedPlan?: CheckoutPlanId
 ): TransactionValidationResult {
   if (!tx || typeof tx !== 'object') {
     return { valid: false, reason: 'Missing transaction payload.' };
@@ -240,10 +282,13 @@ export function validatePaystackTransaction(
     return { valid: false, reason: `Transaction not successful (status: ${tx.status || 'unknown'}).` };
   }
 
-  if (typeof tx.amount !== 'number' || tx.amount !== EXPECTED_INITIAL_AMOUNT_KOBO) {
+  const resolvedPlan = expectedPlan || normalizeCheckoutPlan(tx.metadata?.plan);
+  const expectedKobo = PLAN_PRICING[resolvedPlan].amountKobo;
+
+  if (typeof tx.amount !== 'number' || tx.amount !== expectedKobo) {
     return {
       valid: false,
-      reason: `Amount mismatch: expected ${EXPECTED_INITIAL_AMOUNT_KOBO} kobo, received ${String(tx.amount)}.`,
+      reason: `Amount mismatch for ${PLAN_PRICING[resolvedPlan].label}: expected ${expectedKobo} kobo, received ${String(tx.amount)}.`,
     };
   }
 
@@ -451,22 +496,25 @@ export class FulfillmentCoordinator {
     const utmSummary = Object.entries(data.utm)
       .map(([k, v]) => `${k}=${v}`)
       .join(', ');
+    const planPricing = PLAN_PRICING[data.plan];
 
     const record: CustomerOrderRecord = {
       dateRegistered: new Date().toISOString(),
+      plan: data.plan,
       fullName: data.fullName,
       email: data.email,
       whatsapp: data.whatsapp,
       githubUsername: data.githubUsername,
       paymentReference,
-      amountExpected: EXPECTED_INITIAL_AMOUNT_NGN,
+      amountExpected: planPricing.amountNgn,
       amountPaid: 0,
       paymentStatus: 'Pending',
       paymentDate: '',
       welcomeEmailStatus: 'Not Sent',
-      githubInvitationStatus: 'Pending Manual Invite',
+      githubInvitationStatus:
+        data.plan === 'mobile' ? 'N/A (Mobile)' : 'Pending Manual Invite',
       communityAccessStatus: 'Pending Bene Mentorship Approval',
-      paymentType: 'One-Time Payment',
+      paymentType: planPricing.sheetPlanLabel,
       notes: utmSummary ? `UTM: ${utmSummary}` : '',
       sheetSyncStatus: 'Unconfigured',
       testMode,
@@ -485,6 +533,7 @@ export class FulfillmentCoordinator {
     params: {
       amountPaidNgn: number;
       paymentDate: string;
+      plan?: CheckoutPlanId;
       fallbackCustomer?: {
         fullName?: string;
         email?: string;
@@ -499,6 +548,8 @@ export class FulfillmentCoordinator {
     }
 
     const paidDate = params.paymentDate || new Date().toISOString();
+    const resolvedPlan = existing?.plan || params.plan || (params.amountPaidNgn === PLAN_PRICING.mobile.amountNgn ? 'mobile' : 'pc');
+    const planPricing = PLAN_PRICING[resolvedPlan];
 
     const record: CustomerOrderRecord = existing
       ? {
@@ -509,19 +560,24 @@ export class FulfillmentCoordinator {
         }
       : {
           dateRegistered: paidDate,
+          plan: resolvedPlan,
           fullName: params.fallbackCustomer?.fullName || 'Creator',
           email: params.fallbackCustomer?.email || '',
           whatsapp: params.fallbackCustomer?.whatsapp || '',
-          githubUsername: params.fallbackCustomer?.githubUsername || '',
+          githubUsername:
+            resolvedPlan === 'mobile'
+              ? params.fallbackCustomer?.githubUsername || 'N/A (Mobile)'
+              : params.fallbackCustomer?.githubUsername || '',
           paymentReference,
-          amountExpected: EXPECTED_INITIAL_AMOUNT_NGN,
+          amountExpected: planPricing.amountNgn,
           amountPaid: params.amountPaidNgn,
           paymentStatus: 'Paid',
           paymentDate: paidDate,
           welcomeEmailStatus: 'Not Sent',
-          githubInvitationStatus: 'Pending Manual Invite',
+          githubInvitationStatus:
+            resolvedPlan === 'mobile' ? 'N/A (Mobile)' : 'Pending Manual Invite',
           communityAccessStatus: 'Pending Bene Mentorship Approval',
-          paymentType: 'One-Time Payment',
+          paymentType: planPricing.sheetPlanLabel,
           notes: 'Recovered from Paystack metadata',
         };
 

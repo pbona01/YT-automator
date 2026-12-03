@@ -3,16 +3,19 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
+  Laptop,
   Lock,
   ShieldCheck,
+  Smartphone,
   X,
 } from 'lucide-react';
 import { PixelFox } from '@/src/components/PixelFox';
-import { SITE_CONFIG, formatNaira } from '@/src/config/siteConfig';
+import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
 import { captureUtmParams, trackInitiateCheckout } from '@/src/lib/analytics';
 
 interface CheckoutModalProps {
   open: boolean;
+  initialPlan?: CheckoutPlanId;
   onClose: () => void;
   onNavigateToSuccess: (reference: string) => void;
 }
@@ -21,13 +24,16 @@ interface SandboxPreviewState {
   reference: string;
   customerEmail: string;
   amountNgn: number;
+  planLabel: string;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   open,
+  initialPlan = 'pc',
   onClose,
   onNavigateToSuccess,
 }) => {
+  const [selectedPlan, setSelectedPlan] = useState<CheckoutPlanId>(initialPlan);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -42,8 +48,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [sandboxState, setSandboxState] = useState<SandboxPreviewState | null>(null);
   const [sandboxProcessing, setSandboxProcessing] = useState<'success' | 'failed' | null>(null);
 
-  const regularPriceFormatted = formatNaira(SITE_CONFIG.pricing.regularPriceNgn);
-  const priceFormatted = formatNaira(SITE_CONFIG.pricing.initialPriceNgn);
+  const activePlan = SITE_CONFIG.pricing.plans[selectedPlan];
+  const pcPlan = SITE_CONFIG.pricing.plans.pc;
+  const mobilePlan = SITE_CONFIG.pricing.plans.mobile;
+  const regularPriceFormatted = formatNaira(activePlan.regularPriceNgn);
+  const priceFormatted = formatNaira(activePlan.priceNgn);
+
+  useEffect(() => {
+    if (open) {
+      setSelectedPlan(initialPlan);
+      setFieldErrors({});
+      setFormError(null);
+    }
+  }, [open, initialPlan]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,15 +92,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       errors.whatsapp = 'Enter a valid WhatsApp number (include country code).';
     }
     const cleanedGh = githubUsername.trim().replace(/^@+/, '');
-    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(cleanedGh)) {
-      errors.githubUsername = 'Enter a valid GitHub username (e.g. janedoe).';
-    }
-    if (!confirmComputer) {
-      errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
-    }
-    if (!confirmAgent) {
-      errors.confirmAgent =
-        'Please confirm you understand a capable coding agent is needed for installation/help.';
+    if (selectedPlan === 'pc') {
+      if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(cleanedGh)) {
+        errors.githubUsername = 'Enter a valid GitHub username (e.g. janedoe).';
+      }
+      if (!confirmComputer) {
+        errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
+      }
+      if (!confirmAgent) {
+        errors.confirmAgent =
+          'Please confirm you understand a capable coding agent is needed for installation/help.';
+      }
+    } else {
+      if (!confirmComputer) {
+        errors.confirmComputer =
+          'Please confirm you are purchasing the Mobile Edition for phone use.';
+      }
     }
     if (!confirmApiSeparate) {
       errors.confirmApiSeparate =
@@ -103,19 +127,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
 
     setSubmitting(true);
-    trackInitiateCheckout(SITE_CONFIG.pricing.initialPriceNgn);
+    trackInitiateCheckout(activePlan.priceNgn);
 
     try {
       const response = await fetch('/api/payment/initialize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          plan: selectedPlan,
           fullName: fullName.trim(),
           email: email.trim(),
           whatsapp: whatsapp.trim(),
-          githubUsername: githubUsername.trim().replace(/^@+/, ''),
+          githubUsername:
+            selectedPlan === 'pc' ? githubUsername.trim().replace(/^@+/, '') : '',
           confirmComputer,
-          confirmAgent,
+          confirmAgent: selectedPlan === 'pc' ? confirmAgent : true,
           confirmApiSeparate,
           utm: captureUtmParams(),
         }),
@@ -128,6 +154,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         authorizationUrl?: string;
         reference?: string;
         amountNgn?: number;
+        plan?: CheckoutPlanId;
         customerEmail?: string;
         error?: string;
         fieldErrors?: Record<string, string>;
@@ -159,7 +186,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         setSandboxState({
           reference: data.reference,
           customerEmail: data.customerEmail || email.trim(),
-          amountNgn: data.amountNgn || SITE_CONFIG.pricing.initialPriceNgn,
+          amountNgn: data.amountNgn || activePlan.priceNgn,
+          planLabel: activePlan.label,
         });
       }
     } catch {
@@ -222,8 +250,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </span>
             <div>
               <p className="text-xs font-semibold text-[#FB923C]">
-                {SITE_CONFIG.brand.community} · Giveaway Price ({SITE_CONFIG.pricing.claimedLaunchSlots}/
-                {SITE_CONFIG.pricing.totalLaunchSlots} Slots Taken)
+                {selectedPlan === 'pc'
+                  ? `${SITE_CONFIG.brand.community} · PC Giveaway (${SITE_CONFIG.pricing.claimedLaunchSlots}/${SITE_CONFIG.pricing.totalLaunchSlots} Slots Taken)`
+                  : `${SITE_CONFIG.brand.community} · Mobile Edition (Slashed from ${formatNaira(mobilePlan.regularPriceNgn)})`}
               </p>
               <h2 id="checkout-modal-title" className="mt-0.5 text-xl font-bold text-[#FBF4EB]">
                 {sandboxState ? 'Paystack Test Preview' : 'Get YT Automator'}
@@ -267,6 +296,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span className="font-mono-tabular text-xs font-medium text-[#FDBA74]">
                   {sandboxState.reference}
                 </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#9C8776]">Edition</span>
+                <span className="font-medium text-[#FBF4EB]">{sandboxState.planLabel}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#9C8776]">Edition</span>
+                <span className="font-medium text-[#FBF4EB]">{sandboxState.planLabel}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#9C8776]">Customer Email</span>
@@ -318,6 +355,78 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            {/* Step 1: Select PC or Mobile Edition */}
+            <fieldset>
+              <legend className="block text-xs font-semibold text-[#D8C7B7]">
+                Select your device edition
+              </legend>
+              <div
+                role="radiogroup"
+                aria-label="Choose PC or Mobile edition"
+                className="mt-2 grid grid-cols-2 gap-2.5"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedPlan === 'pc'}
+                  onClick={() => {
+                    setSelectedPlan('pc');
+                    setFieldErrors({});
+                    setFormError(null);
+                  }}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] ${
+                    selectedPlan === 'pc'
+                      ? 'border-[#F97316] bg-[#24150C] ring-1 ring-[#F97316]/40'
+                      : 'border-[#F5D6B8]/12 bg-[#0E0A08] hover:border-[#F5D6B8]/25'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FBF4EB] sm:text-sm">
+                    <Laptop className="h-4 w-4 text-[#FB923C]" aria-hidden="true" />
+                    <span>PC Edition</span>
+                  </span>
+                  <span className="mt-1 font-mono-tabular inline-flex items-baseline gap-1.5">
+                    <span className="text-[11px] text-[#8E7968] line-through decoration-[#F97316]/75">
+                      {formatNaira(pcPlan.regularPriceNgn)}
+                    </span>
+                    <span className="text-sm font-bold text-[#FDBA74]">
+                      {formatNaira(pcPlan.priceNgn)}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-[#9C8776]">Windows / Mac</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedPlan === 'mobile'}
+                  onClick={() => {
+                    setSelectedPlan('mobile');
+                    setFieldErrors({});
+                    setFormError(null);
+                  }}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] ${
+                    selectedPlan === 'mobile'
+                      ? 'border-[#F97316] bg-[#24150C] ring-1 ring-[#F97316]/40'
+                      : 'border-[#F5D6B8]/12 bg-[#0E0A08] hover:border-[#F5D6B8]/25'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FBF4EB] sm:text-sm">
+                    <Smartphone className="h-4 w-4 text-[#FB923C]" aria-hidden="true" />
+                    <span>Mobile Edition</span>
+                  </span>
+                  <span className="mt-1 font-mono-tabular inline-flex items-baseline gap-1.5">
+                    <span className="text-[11px] text-[#8E7968] line-through decoration-[#F97316]/75">
+                      {formatNaira(mobilePlan.regularPriceNgn)}
+                    </span>
+                    <span className="text-sm font-bold text-[#FDBA74]">
+                      {formatNaira(mobilePlan.priceNgn)}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-[#9C8776]">Android / iPhone</span>
+                </button>
+              </div>
+            </fieldset>
+
             {/* Customer Fields */}
             <div>
               <label htmlFor="checkout-full-name" className="block text-xs font-medium text-[#D8C7B7]">
@@ -384,52 +493,56 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="checkout-github" className="block text-xs font-medium text-[#D8C7B7]">
-                  GitHub username (for private repository access)
-                </label>
-                <a
-                  href="https://github.com/signup"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
-                >
-                  <span>Create free GitHub</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
+            {selectedPlan === 'pc' && (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="checkout-github" className="block text-xs font-medium text-[#D8C7B7]">
+                    GitHub username (for private repository access)
+                  </label>
+                  <a
+                    href="https://github.com/signup"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74]"
+                  >
+                    <span>Create free GitHub</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+                <input
+                  id="checkout-github"
+                  type="text"
+                  autoComplete="username"
+                  value={githubUsername}
+                  onChange={(e) => {
+                    setGithubUsername(e.target.value);
+                    if (fieldErrors.githubUsername) {
+                      setFieldErrors((p) => ({ ...p, githubUsername: '' }));
+                    }
+                  }}
+                  placeholder="your-github-username"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
+                />
+                {fieldErrors.githubUsername && (
+                  <p className="mt-1 text-xs text-red-400">{fieldErrors.githubUsername}</p>
+                )}
               </div>
-              <input
-                id="checkout-github"
-                type="text"
-                autoComplete="username"
-                value={githubUsername}
-                onChange={(e) => {
-                  setGithubUsername(e.target.value);
-                  if (fieldErrors.githubUsername) {
-                    setFieldErrors((p) => ({ ...p, githubUsername: '' }));
-                  }
-                }}
-                placeholder="your-github-username"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[#F5D6B8]/14 bg-[#0D0907] px-3.5 text-base text-[#FBF4EB] placeholder:text-[#7D6A5C] focus:border-[#F97316]/80 focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 sm:text-sm"
-              />
-              {fieldErrors.githubUsername && (
-                <p className="mt-1 text-xs text-red-400">{fieldErrors.githubUsername}</p>
-              )}
-            </div>
+            )}
 
             {/* Order Summary */}
             <div className="border-y border-[#F5D6B8]/10 py-4">
               <p className="text-xs font-semibold text-[#9C8776]">Order Summary</p>
               <div className="mt-2.5 space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-2 text-[#D8C7B7]">
-                  <span>YT Automator · All features + 1 mo free updates &amp; community</span>
+                  <span>
+                    YT Automator ({activePlan.label}) · 1 mo free updates &amp; community
+                  </span>
                   <span className="font-mono-tabular shrink-0 font-medium text-[#FBF4EB]">
                     {priceFormatted}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-[#F5D6B8]/10 pt-2.5 font-semibold text-[#FBF4EB]">
-                  <span>Giveaway one-time payment</span>
+                  <span>{selectedPlan === 'pc' ? 'Giveaway one-time payment' : 'Slashed one-time payment'}</span>
                   <span className="font-mono-tabular inline-flex items-baseline gap-2">
                     <span className="text-xs font-normal text-[#8E7968] line-through decoration-[#F97316]/75">
                       {regularPriceFormatted}
@@ -459,33 +572,38 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#F5D6B8]/25 bg-[#0D0907] accent-[#EA580C]"
                 />
                 <span>
-                  I have a Windows 10/11 or macOS computer (YT Automator runs locally through
-                  localhost).
+                  {selectedPlan === 'pc'
+                    ? 'I have a Windows 10/11 or macOS computer (YT Automator PC Edition runs locally through localhost).'
+                    : 'I am selecting the Mobile Edition to create directly on my smartphone (Android / iPhone).'}
                 </span>
               </label>
               {fieldErrors.confirmComputer && (
                 <p className="pl-6 text-xs text-red-400">{fieldErrors.confirmComputer}</p>
               )}
 
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#D8C7B7]">
-                <input
-                  type="checkbox"
-                  checked={confirmAgent}
-                  onChange={(e) => {
-                    setConfirmAgent(e.target.checked);
-                    if (fieldErrors.confirmAgent) {
-                      setFieldErrors((p) => ({ ...p, confirmAgent: '' }));
-                    }
-                  }}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#F5D6B8]/25 bg-[#0D0907] accent-[#EA580C]"
-                />
-                <span>
-                  I understand a capable coding agent (Codex, Claude Code, Cursor, or another
-                  suitable agent) is needed for installation and help.
-                </span>
-              </label>
-              {fieldErrors.confirmAgent && (
-                <p className="pl-6 text-xs text-red-400">{fieldErrors.confirmAgent}</p>
+              {selectedPlan === 'pc' && (
+                <>
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#D8C7B7]">
+                    <input
+                      type="checkbox"
+                      checked={confirmAgent}
+                      onChange={(e) => {
+                        setConfirmAgent(e.target.checked);
+                        if (fieldErrors.confirmAgent) {
+                          setFieldErrors((p) => ({ ...p, confirmAgent: '' }));
+                        }
+                      }}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#F5D6B8]/25 bg-[#0D0907] accent-[#EA580C]"
+                    />
+                    <span>
+                      I understand a capable coding agent (Codex, Claude Code, Cursor, or another
+                      suitable agent) is needed for installation and help.
+                    </span>
+                  </label>
+                  {fieldErrors.confirmAgent && (
+                    <p className="pl-6 text-xs text-red-400">{fieldErrors.confirmAgent}</p>
+                  )}
+                </>
               )}
 
               <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#D8C7B7]">
@@ -534,13 +652,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               ) : (
                 <>
                   <Lock className="h-4 w-4" aria-hidden="true" />
-                  <span>Pay {priceFormatted} (One-Time)</span>
+                  <span>
+                    Pay {priceFormatted} ({activePlan.label})
+                  </span>
                 </>
               )}
             </button>
 
             <p className="text-center text-xs text-[#9C8776]">
-              Redirects to Paystack&apos;s hosted checkout. Single-account GitHub access only.
+              {selectedPlan === 'pc'
+                ? 'Redirects to Paystack’s hosted checkout. Single-account GitHub access only.'
+                : 'Redirects to Paystack’s hosted checkout. Mobile onboarding details sent after confirmation.'}
             </p>
           </form>
         )}

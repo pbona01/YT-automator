@@ -17,6 +17,8 @@ interface VerifyResponse {
   ok: boolean;
   verified: boolean;
   testMode?: boolean;
+  plan?: 'pc' | 'mobile';
+  planLabel?: string;
   reference?: string;
   fullName?: string;
   email?: string;
@@ -166,6 +168,12 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
+                <span className="text-[#9C8776]">Edition</span>
+                <span className="font-semibold text-[#FBF4EB]">
+                  {result.planLabel || (result.plan === 'mobile' ? 'Mobile Edition' : 'PC Edition')}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-[#9C8776]">Order Reference</span>
                 <span className="font-mono-tabular text-xs font-semibold text-[#FDBA74] sm:text-sm">
                   {result.reference}
@@ -177,7 +185,7 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                   {formatNaira(result.amountPaidNgn || SITE_CONFIG.pricing.initialPriceNgn)}
                 </span>
               </div>
-              {result.githubUsername && (
+              {result.githubUsername && result.githubUsername !== 'N/A (Mobile)' && (
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[#9C8776]">GitHub Username Submitted</span>
                   <span className="font-mono-tabular text-[#E7D8C9]">{result.githubUsername}</span>
@@ -202,9 +210,10 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#CBB7A4]">
                   Save your order reference above. We will use{' '}
-                  <span className="font-medium text-[#FBF4EB]">{result.email}</span> and your
-                  submitted GitHub username to send your private repository invite and onboarding
-                  details.
+                  <span className="font-medium text-[#FBF4EB]">{result.email}</span>{' '}
+                  {result.plan === 'mobile'
+                    ? 'and your submitted WhatsApp number to send your Mobile Edition access and onboarding details.'
+                    : 'and your submitted GitHub username to send your private repository invite and onboarding details.'}
                 </p>
               </div>
             ) : (
@@ -239,17 +248,34 @@ export const PaymentSuccessPage: React.FC<PaymentSuccessPageProps> = ({
                   Request access to Bene Mentorship on Whop using the link below (1 month of free
                   private community access is included with your payment).
                 </li>
-                <li>
-                  <strong className="text-[#FBF4EB]">2. Private GitHub repository invite:</strong>{' '}
-                  Your private repository invitation is sent to the GitHub username you submitted.
-                  Access is for your approved account only and includes 1 month of free updates.
-                </li>
-                <li>
-                  <strong className="text-[#FBF4EB]">3. Install locally with your coding agent:</strong>{' '}
-                  Make sure Python 3.12+, Node.js 20+, and FFmpeg are installed on your Windows
-                  10/11 or macOS computer, then follow the setup guide to run YT Automator on
-                  localhost.
-                </li>
+                {result.plan === 'mobile' ? (
+                  <>
+                    <li>
+                      <strong className="text-[#FBF4EB]">2. Mobile Edition onboarding:</strong>{' '}
+                      Your mobile access and setup walkthrough will be shared using the WhatsApp
+                      number and email you submitted at checkout.
+                    </li>
+                    <li>
+                      <strong className="text-[#FBF4EB]">3. Start creating on your phone:</strong>{' '}
+                      Follow the Mobile Edition guide inside Bene Mentorship to get running right on
+                      your phone.
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <strong className="text-[#FBF4EB]">2. Private GitHub repository invite:</strong>{' '}
+                      Your private repository invitation is sent to the GitHub username you submitted.
+                      Access is for your approved account only and includes 1 month of free updates.
+                    </li>
+                    <li>
+                      <strong className="text-[#FBF4EB]">3. Install locally with your coding agent:</strong>{' '}
+                      Make sure Python 3.12+, Node.js 20+, and FFmpeg are installed on your Windows
+                      10/11 or macOS computer, then follow the setup guide to run YT Automator on
+                      localhost.
+                    </li>
+                  </>
+                )}
               </ol>
 
               <div className="mt-5">

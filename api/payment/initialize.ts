@@ -1,9 +1,39 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const EXPECTED_AMOUNT_NGN = 30000;
-const EXPECTED_AMOUNT_KOBO = 3000000;
 const EXPECTED_CURRENCY = 'NGN';
+
+type PlanId = 'pc' | 'mobile';
+
+const PLAN_CONFIG: Record<
+  PlanId,
+  {
+    amountNgn: number;
+    amountKobo: number;
+    label: string;
+    sheetPlanLabel: string;
+    productName: string;
+  }
+> = {
+  pc: {
+    amountNgn: 30000,
+    amountKobo: 3000000,
+    label: 'PC Edition',
+    sheetPlanLabel: 'PC Edition — ₦30,000 (1-Time)',
+    productName: 'YT Automator (PC Edition) — ₦30,000 One-Time Payment',
+  },
+  mobile: {
+    amountNgn: 15000,
+    amountKobo: 1500000,
+    label: 'Mobile Edition',
+    sheetPlanLabel: 'Mobile Edition — ₦15,000 (1-Time)',
+    productName: 'YT Automator (Mobile Edition) — ₦15,000 One-Time Payment',
+  },
+};
+
+function normalizePlan(value: unknown): PlanId {
+  return typeof value === 'string' && value.trim().toLowerCase() === 'mobile' ? 'mobile' : 'pc';
+}
 
 interface VercelRequest extends IncomingMessage {
   body?: unknown;
@@ -96,6 +126,9 @@ export default async function handler(
     const raw = await readJsonBody(req);
     const errors: Record<string, string> = {};
 
+    const plan = normalizePlan(raw.plan);
+    const planConfig = PLAN_CONFIG[plan];
+
     const fullName =
       typeof raw.fullName === 'string' ? raw.fullName.trim().replace(/\s+/g, ' ') : '';
     const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : '';
@@ -117,16 +150,27 @@ export default async function handler(
     if (digitsOnly.length < 7 || digitsOnly.length > 16) {
       errors.whatsapp = 'Please enter a valid WhatsApp number (include country code).';
     }
-    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
-      errors.githubUsername = 'Enter a valid GitHub username (letters, numbers, hyphens only).';
+
+    if (plan === 'pc') {
+      if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
+        errors.githubUsername = 'Enter a valid GitHub username (letters, numbers, hyphens only).';
+      }
+      if (!confirmComputer) {
+        errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
+      }
+      if (!confirmAgent) {
+        errors.confirmAgent =
+          'Please confirm you understand a capable coding agent is needed for installation/help.';
+      }
+    } else {
+      if (githubRaw && !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(githubRaw)) {
+        errors.githubUsername = 'Enter a valid GitHub username or leave blank for Mobile Edition.';
+      }
+      if (!confirmComputer) {
+        errors.confirmComputer = 'Please confirm you are purchasing the Mobile Edition for phone use.';
+      }
     }
-    if (!confirmComputer) {
-      errors.confirmComputer = 'Please confirm you have a Windows 10/11 or macOS computer.';
-    }
-    if (!confirmAgent) {
-      errors.confirmAgent =
-        'Please confirm you understand a capable coding agent is needed for installation/help.';
-    }
+
     if (!confirmApiSeparate) {
       errors.confirmApiSeparate =
         'Please confirm you understand optional AI API costs (such as Gemini) are separate.';
@@ -202,15 +246,16 @@ export default async function handler(
               fullName: sanitizeSheetCell(fullName),
               email: sanitizeSheetCell(email),
               whatsapp: sanitizeSheetCell(whatsapp),
-              githubUsername: sanitizeSheetCell(githubRaw),
+              githubUsername: sanitizeSheetCell(plan === 'mobile' ? githubRaw || 'N/A (Mobile)' : githubRaw),
               paymentReference: sanitizeSheetCell(reference),
-              amountExpected: EXPECTED_AMOUNT_NGN,
+              amountExpected: planConfig.amountNgn,
               amountPaid: 0,
               paymentStatus: 'Pending (Not Paid)',
               paymentDate: '',
-              githubInvitationStatus: 'Pending Manual Invite',
-              communityAccessStatus: 'Pending Bene Mentorship Onboarding (1 Month Free)',
-              paymentType: 'One-Time Payment (Optional ₦5,000/mo after month 1)',
+              githubInvitationStatus:
+                plan === 'mobile' ? 'N/A (Mobile)' : 'Not Sent Yet',
+              communityAccessStatus: 'Not Added Yet',
+              paymentType: planConfig.sheetPlanLabel,
               notes: sanitizeSheetCell(utmSummary),
             },
           }),
@@ -257,16 +302,18 @@ export default async function handler(
         },
         body: JSON.stringify({
           email,
-          amount: EXPECTED_AMOUNT_KOBO,
+          amount: planConfig.amountKobo,
           currency: EXPECTED_CURRENCY,
           reference,
           callback_url: callbackUrl,
           metadata: {
+            plan,
+            planLabel: planConfig.label,
             fullName,
             whatsapp,
-            githubUsername: githubRaw,
+            githubUsername: plan === 'mobile' ? githubRaw || 'N/A (Mobile)' : githubRaw,
             utm,
-            product: 'YT Automator — ₦30,000 One-Time Payment (+ 1 Month Free Updates & Community)',
+            product: planConfig.productName,
           },
         }),
       });
@@ -301,9 +348,11 @@ export default async function handler(
     sendJson(res, 200, {
       ok: true,
       mode: 'paystack',
+      plan,
+      planLabel: planConfig.label,
       reference: data.data.reference || reference,
       authorizationUrl: data.data.authorization_url,
-      amountNgn: EXPECTED_AMOUNT_NGN,
+      amountNgn: planConfig.amountNgn,
       sheetSync: sheetSyncStatus,
     });
   } catch (err) {

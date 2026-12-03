@@ -1,3 +1,37 @@
+export type CheckoutPlanId = 'pc' | 'mobile';
+
+export interface PricingPlanConfig {
+  id: CheckoutPlanId;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  regularPriceNgn: number;
+  priceNgn: number;
+  priceKobo: number;
+  paymentTypeLabel: string;
+  sheetPlanLabel: string;
+  summary: string;
+  ctaLabel: string;
+  includes: string[];
+}
+
+export type CheckoutPlanId = 'pc' | 'mobile';
+
+export interface PricingPlanConfig {
+  id: CheckoutPlanId;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  regularPriceNgn: number;
+  priceNgn: number;
+  priceKobo: number;
+  paymentTypeLabel: string;
+  sheetPlanLabel: string;
+  summary: string;
+  ctaLabel: string;
+  includes: string[];
+}
+
 export interface FeatureItem {
   id: string;
   title: string;
@@ -55,6 +89,46 @@ export const SITE_CONFIG = {
     claimedLaunchSlots: 6,
     paymentTypeLabel: 'Giveaway Price · One-time payment',
     ctaLabel: 'Get access through Bene Mentorship',
+    plans: {
+      pc: {
+        id: 'pc',
+        label: 'PC Edition',
+        shortLabel: 'PC (Windows / Mac)',
+        badge: 'Full Local Desktop System',
+        regularPriceNgn: 55000,
+        priceNgn: 30000,
+        priceKobo: 3000000,
+        paymentTypeLabel: 'Giveaway Price · One-time payment',
+        sheetPlanLabel: 'PC Edition — ₦30,000 (1-Time)',
+        summary: 'Runs locally on Windows 10/11 or macOS with all YT Automator creator studios.',
+        ctaLabel: 'Get PC Edition — ₦30,000',
+        includes: [
+          'Access to all YT Automator PC features',
+          'Installation and setup guidance',
+          'One month of FREE updates',
+          'One month of FREE private community access',
+        ],
+      },
+      mobile: {
+        id: 'mobile',
+        label: 'Mobile Edition',
+        shortLabel: 'Mobile (Phone)',
+        badge: 'Phone Creator Edition',
+        regularPriceNgn: 25000,
+        priceNgn: 15000,
+        priceKobo: 1500000,
+        paymentTypeLabel: 'Slashed Price · One-time payment',
+        sheetPlanLabel: 'Mobile Edition — ₦15,000 (1-Time)',
+        summary: 'Built for creators who want to create directly from their smartphone — no PC needed.',
+        ctaLabel: 'Get Mobile Edition — ₦15,000',
+        includes: [
+          'Works directly on your phone (Android & iPhone)',
+          'Mobile setup and onboarding guidance',
+          'One month of FREE updates',
+          'One month of FREE private community access',
+        ],
+      },
+    } as Record<CheckoutPlanId, PricingPlanConfig>,
     includes: [
       'Access to all YT Automator features',
       'Installation and setup guidance',
@@ -148,8 +222,8 @@ export const SITE_CONFIG = {
     },
     {
       id: 'no-phone-or-cloud',
-      title: 'Run on a phone, tablet, or web browser (PC & Mac only)',
-      description: 'Runs locally on a Windows 10/11 or Mac computer only.',
+      title: 'Run the full PC desktop app on a phone (choose Mobile Edition below)',
+      description: 'The full PC edition runs on Windows 10/11 or Mac; phone creators can pick the Mobile Edition.',
     },
     {
       id: 'no-one-click-magic',
