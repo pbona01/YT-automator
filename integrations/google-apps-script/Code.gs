@@ -1,29 +1,36 @@
 /**
- * YT Automator — Simple Google Sheets Order Tracker (Google Apps Script)
+ * YT Automator — Google Sheets Order Tracker & Live Slot Counter (Google Apps Script)
  *
  * HOW IT WORKS:
- * 1. When someone clicks "Pay ₦30,000" on your site, a row is added immediately with status:
- *    "Pending" (yellow highlight).
+ * 1. When someone proceeds to checkout, a row is added immediately with status:
+ *    "Pending (Not Paid)" (yellow highlight). Slot count does NOT change yet.
  * 2. When Paystack confirms their payment, that SAME row updates automatically to:
- *    "Paid" (green highlight), with Amount Paid = 30000 and Payment Date filled in.
+ *    "Paid" (green highlight), with Amount Paid and Payment Date filled in, AND the
+ *    claimed slot count for PC (starts at 15/30) or Mobile (starts at 5/20) increments by 1
+ *    (strictly once per payment reference — duplicate webhooks never double-count).
+ * 3. Your website reads the live slot counts via action: "get_slot_counts" automatically.
  *
  * SETUP (takes 2 minutes):
  * 1. Open your Google Sheet -> click Extensions -> Apps Script.
  * 2. Delete everything in Code.gs and paste this entire script, then click Save.
- * 3. Click Project Settings (gear icon) -> Script Properties -> Add script property:
- *      Property: WEBHOOK_SECRET
- *      Value:    <exact same secret as GOOGLE_SHEETS_WEBHOOK_SECRET in Vercel>
- * 4. Click Deploy -> New deployment -> Web app:
- *      - Execute as: Me
- *      - Who has access: Anyone
- *    Copy the Web App URL (ends with /exec) into GOOGLE_SHEETS_WEBHOOK_URL in Vercel & redeploy.
+ * 3. Click Project Settings (gear icon) -> Script Properties -> verify WEBHOOK_SECRET matches
+ *    GOOGLE_SHEETS_WEBHOOK_SECRET in Vercel.
+ * 4. Click Deploy -> Manage deployments -> Edit (pencil icon) -> Version: "New version" -> Deploy.
  *
  * QUICK SELF-TEST:
  * Select "testSheetTracker" in the top toolbar inside Apps Script and click Run.
- * Check your "Customers" tab: you will see a test row get added as Pending and update to Paid.
+ * (Uses YTA_TEST_ prefix so it tests the sheet without changing your real live slot counts.)
  */
 
 const SHEET_NAME = 'Customers';
+
+const DEFAULT_PC_CLAIMED = 15;
+const DEFAULT_PC_TOTAL = 30;
+const DEFAULT_MOBILE_CLAIMED = 5;
+const DEFAULT_MOBILE_TOTAL = 20;
+
+const PROP_PC_CLAIMED = 'PC_CLAIMED_SLOTS';
+const PROP_MOBILE_CLAIMED = 'MOBILE_CLAIMED_SLOTS';
 
 const HEADERS = [
   'Date',
@@ -62,6 +69,72 @@ function formatReadableDate(isoValue) {
   } catch (err) {
     return sanitizeText(isoValue);
   }
+}
+
+function parseSlotNumber(rawValue, fallback, maxTotal) {
+  if (rawValue === null || rawValue === undefined || String(rawValue).trim() === '') {
+    return fallback;
+  }
+  const n = Number(rawValue);
+  if (!isFinite(n) || isNaN(n)) return fallback;
+  return Math.max(0, Math.min(maxTotal, Math.floor(n)));
+}
+
+function getSlotCounts() {
+  const props = PropertiesService.getScriptProperties();
+  const pcClaimed = parseSlotNumber(
+    props.getProperty(PROP_PC_CLAIMED),
+    DEFAULT_PC_CLAIMED,
+    DEFAULT_PC_TOTAL
+  );
+  const mobileClaimed = parseSlotNumber(
+    props.getProperty(PROP_MOBILE_CLAIMED),
+    DEFAULT_MOBILE_CLAIMED,
+    DEFAULT_MOBILE_TOTAL
+  );
+  return {
+    pcClaimed: pcClaimed,
+    pcTotal: DEFAULT_PC_TOTAL,
+    mobileClaimed: mobileClaimed,
+    mobileTotal: DEFAULT_MOBILE_TOTAL,
+  };
+}
+
+function resolvePlanKey(planLabel, expectedAmount, paidAmount) {
+  const text = String(planLabel || '').toLowerCase();
+  if (text.indexOf('mobile') !== -1) return 'mobile';
+  if (Number(expectedAmount) === 15000 || Number(paidAmount) === 15000) return 'mobile';
+  return 'pc';
+}
+
+function incrementSlotCount(planKey, paymentReference) {
+  // Never increment real launch slots for synthetic self-test runs
+  if (String(paymentReference || '').indexOf('YTA_TEST_') === 0) {
+    return getSlotCounts();
+  }
+  const props = PropertiesService.getScriptProperties();
+  const current = getSlotCounts();
+  if (planKey === 'mobile') {
+    const nextMobile = Math.min(DEFAULT_MOBILE_TOTAL, current.mobileClaimed + 1);
+    props.setProperty(PROP_MOBILE_CLAIMED, String(nextMobile));
+  } else {
+    const nextPc = Math.min(DEFAULT_PC_TOTAL, current.pcClaimed + 1);
+    props.setProperty(PROP_PC_CLAIMED, String(nextPc));
+  }
+  return getSlotCounts();
+}
+
+/**
+ * Optional utility you can run inside Apps Script if you ever want to manually set slot counts.
+ * Example: resetSlotCounts(15, 5)
+ */
+function resetSlotCounts(pcClaimed, mobileClaimed) {
+  const props = PropertiesService.getScriptProperties();
+  const safePc = parseSlotNumber(pcClaimed, DEFAULT_PC_CLAIMED, DEFAULT_PC_TOTAL);
+  const safeMobile = parseSlotNumber(mobileClaimed, DEFAULT_MOBILE_CLAIMED, DEFAULT_MOBILE_TOTAL);
+  props.setProperty(PROP_PC_CLAIMED, String(safePc));
+  props.setProperty(PROP_MOBILE_CLAIMED, String(safeMobile));
+  Logger.log('Slot counts updated: ' + JSON.stringify(getSlotCounts()));
 }
 
 function getOrCreateSheet() {
@@ -157,8 +230,10 @@ function processOrderEvent(action, rec) {
       const statusText =
         action === 'mark_paid' ? 'Paid' : sanitizeText(rec.paymentStatus || 'Pending (Not Paid)');
       const expectedAmount = Number(rec.amountExpected || 30000);
-      const paidAmount = statusText === 'Paid' ? Number(rec.amountPaid || expectedAmount) : Number(rec.amountPaid || 0);
-      const paidDate = statusText === 'Paid' ? formatReadableDate(rec.paymentDate || new Date().toISOString()) : '';
+      const paidAmount =
+        statusText === 'Paid' ? Number(rec.amountPaid || expectedAmount) : Number(rec.amountPaid || 0);
+      const paidDate =
+        statusText === 'Paid' ? formatReadableDate(rec.paymentDate || new Date().toISOString()) : '';
       const planLabel = sanitizeText(
         rec.paymentType ||
           (expectedAmount === 15000 ? 'Mobile Edition — ₦15,000 (1-Time)' : 'PC Edition — ₦30,000 (1-Time)')
@@ -188,7 +263,14 @@ function processOrderEvent(action, rec) {
       sheet.getRange(appendedRow, 14, 1, 1).setNumberFormat('@');
       styleStatusCell(sheet, appendedRow, statusText);
       SpreadsheetApp.flush();
-      return { ok: true, operation: 'inserted', row: appendedRow, status: statusText };
+
+      let slots = getSlotCounts();
+      if (action === 'mark_paid' && statusText === 'Paid') {
+        const planKey = resolvePlanKey(planLabel, expectedAmount, paidAmount);
+        slots = incrementSlotCount(planKey, paymentReference);
+      }
+
+      return { ok: true, operation: 'inserted', row: appendedRow, status: statusText, slots: slots };
     }
 
     const current = sheet.getRange(existingRowIndex, 1, 1, HEADERS.length).getValues()[0];
@@ -207,15 +289,22 @@ function processOrderEvent(action, rec) {
       styleStatusCell(sheet, existingRowIndex, 'Paid');
       SpreadsheetApp.flush();
 
+      let slots = getSlotCounts();
+      if (!alreadyPaid) {
+        const planKey = resolvePlanKey(current[12] || rec.paymentType, fallbackExpected, updatedAmountPaid);
+        slots = incrementSlotCount(planKey, paymentReference);
+      }
+
       return {
         ok: true,
         operation: alreadyPaid ? 'idempotent_already_paid' : 'updated_to_paid',
         row: existingRowIndex,
         status: 'Paid',
+        slots: slots,
       };
     }
 
-    return { ok: true, operation: 'noop', row: existingRowIndex };
+    return { ok: true, operation: 'noop', row: existingRowIndex, slots: getSlotCounts() };
   } catch (err) {
     return { ok: false, error: String(err) };
   } finally {
@@ -258,6 +347,14 @@ function doPost(e) {
   }
 
   const action = String(body.action || '').trim();
+  if (action === 'get_slot_counts') {
+    return jsonResponse({
+      ok: true,
+      action: 'get_slot_counts',
+      slots: getSlotCounts(),
+    });
+  }
+
   if (action === 'ping') {
     try {
       const sheet = getOrCreateSheet();
@@ -266,6 +363,7 @@ function doPost(e) {
         action: 'ping',
         sheetName: sheet.getName(),
         rows: sheet.getLastRow(),
+        slots: getSlotCounts(),
       });
     } catch (err) {
       return jsonResponse({ ok: false, error: String(err) });
@@ -281,6 +379,7 @@ function doPost(e) {
  * Step 1: Checks if WEBHOOK_SECRET is saved in Script Properties
  * Step 2: Adds a test customer as "Pending (Not Paid)" (yellow)
  * Step 3: Updates that same row to "Paid" (green) with ₦30,000
+ * Note: Uses YTA_TEST_ prefix so your real PC (15/30) and Mobile (5/20) slot counters stay untouched.
  */
 function testSheetTracker() {
   const secret = getConfiguredSecret();
@@ -291,6 +390,8 @@ function testSheetTracker() {
   } else {
     Logger.log('Secret check passed: WEBHOOK_SECRET is set (' + secret.length + ' chars).');
   }
+
+  Logger.log('Current live slots: ' + JSON.stringify(getSlotCounts()));
 
   const testRef = 'YTA_TEST_' + Date.now();
   const pendingResult = processOrderEvent('upsert_pending', {

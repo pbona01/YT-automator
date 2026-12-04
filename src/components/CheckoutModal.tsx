@@ -10,12 +10,18 @@ import {
   X,
 } from 'lucide-react';
 import { PixelFox } from '@/src/components/PixelFox';
-import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
+import {
+  SITE_CONFIG,
+  formatNaira,
+  type CheckoutPlanId,
+  type LaunchSlotCounts,
+} from '@/src/config/siteConfig';
 import { captureUtmParams, trackInitiateCheckout } from '@/src/lib/analytics';
 
 interface CheckoutModalProps {
   open: boolean;
   initialPlan?: CheckoutPlanId;
+  slots: LaunchSlotCounts;
   onClose: () => void;
   onNavigateToSuccess: (reference: string) => void;
 }
@@ -30,6 +36,7 @@ interface SandboxPreviewState {
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   open,
   initialPlan = 'pc',
+  slots,
   onClose,
   onNavigateToSuccess,
 }) => {
@@ -53,6 +60,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const mobilePlan = SITE_CONFIG.pricing.plans.mobile;
   const regularPriceFormatted = formatNaira(activePlan.regularPriceNgn);
   const priceFormatted = formatNaira(activePlan.priceNgn);
+  const pcRemainingSlots = Math.max(0, slots.pcTotal - slots.pcClaimed);
+  const mobileRemainingSlots = Math.max(0, slots.mobileTotal - slots.mobileClaimed);
 
   useEffect(() => {
     if (open) {
@@ -250,8 +259,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div>
               <p className="text-xs font-semibold text-[#FB923C]">
                 {selectedPlan === 'pc'
-                  ? `${SITE_CONFIG.brand.community} · PC Giveaway (${SITE_CONFIG.pricing.claimedLaunchSlots}/${SITE_CONFIG.pricing.totalLaunchSlots} Slots Taken)`
-                  : `${SITE_CONFIG.brand.community} · Mobile Edition (${SITE_CONFIG.pricing.mobileTotalLaunchSlots} People Only)`}
+                  ? `${SITE_CONFIG.brand.community} · PC Giveaway (${slots.pcClaimed}/${slots.pcTotal} Slots Taken)`
+                  : `${SITE_CONFIG.brand.community} · Mobile Edition (${slots.mobileClaimed}/${slots.mobileTotal} Slots Taken)`}
               </p>
               <h2 id="checkout-modal-title" className="mt-0.5 text-xl font-bold text-[#FBF4EB]">
                 {sandboxState ? 'Paystack Test Preview' : 'Get YT Automator'}
@@ -387,8 +396,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {formatNaira(pcPlan.priceNgn)}
                     </span>
                   </span>
-                  <span className="mt-0.5 text-[11px] text-[#9C8776]">
-                    Windows / Mac · 24/30 left
+                  <span className="mt-0.5 font-mono-tabular text-[11px] text-[#9C8776]">
+                    Windows / Mac · {pcRemainingSlots}/{slots.pcTotal} left
                   </span>
                 </button>
 
@@ -419,8 +428,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {formatNaira(mobilePlan.priceNgn)}
                     </span>
                   </span>
-                  <span className="mt-0.5 text-[11px] text-[#9C8776]">
-                    Antigravity · 20 people only
+                  <span className="mt-0.5 font-mono-tabular text-[11px] text-[#9C8776]">
+                    Antigravity · {mobileRemainingSlots}/{slots.mobileTotal} left
                   </span>
                 </button>
               </div>

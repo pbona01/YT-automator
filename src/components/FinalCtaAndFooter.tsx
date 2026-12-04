@@ -3,9 +3,15 @@ import { ArrowRight, Laptop, Mail, MessageCircle, Smartphone } from 'lucide-reac
 import { BrandMark } from '@/src/components/BrandMark';
 import { PixelFox } from '@/src/components/PixelFox';
 import { POLICY_META, POLICY_NAV_ITEMS } from '@/src/config/policyContent';
-import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
+import {
+  SITE_CONFIG,
+  formatNaira,
+  type CheckoutPlanId,
+  type LaunchSlotCounts,
+} from '@/src/config/siteConfig';
 
 interface FinalCtaAndFooterProps {
+  slots: LaunchSlotCounts;
   onOpenCheckout: (plan?: CheckoutPlanId) => void;
   onNavigate: (path: string) => void;
   supportEmail: string;
@@ -17,6 +23,7 @@ function isPlainLeftClick(e: React.MouseEvent<HTMLAnchorElement>): boolean {
 }
 
 export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
+  slots,
   onOpenCheckout,
   onNavigate,
   supportEmail,
@@ -26,10 +33,8 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 
   const pcPlan = SITE_CONFIG.pricing.plans.pc;
   const mobilePlan = SITE_CONFIG.pricing.plans.mobile;
-  const remainingSlots = Math.max(
-    0,
-    SITE_CONFIG.pricing.totalLaunchSlots - SITE_CONFIG.pricing.claimedLaunchSlots
-  );
+  const pcRemainingSlots = Math.max(0, slots.pcTotal - slots.pcClaimed);
+  const mobileRemainingSlots = Math.max(0, slots.mobileTotal - slots.mobileClaimed);
 
   useEffect(() => {
     const onScroll = () => {
@@ -94,13 +99,13 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
               {formatNaira(pcPlan.regularPriceNgn)}
             </span>
-            {formatNaira(pcPlan.priceNgn)} ({remainingSlots} of {SITE_CONFIG.pricing.totalLaunchSlots}{' '}
-            slots left) · Mobile:{' '}
+            {formatNaira(pcPlan.priceNgn)} ({pcRemainingSlots} of {slots.pcTotal} slots left) ·
+            Mobile:{' '}
             <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
               {formatNaira(mobilePlan.regularPriceNgn)}
             </span>
-            {formatNaira(mobilePlan.priceNgn)} ({SITE_CONFIG.pricing.mobileTotalLaunchSlots} people
-            only)
+            {formatNaira(mobilePlan.priceNgn)} ({mobileRemainingSlots} of {slots.mobileTotal} slots
+            left)
           </p>
         </div>
       </section>
@@ -180,8 +185,9 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
         <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-[#CBB7A4]">
-                Mobile 20 slots · PC 24 left
+              <p className="font-mono-tabular truncate text-[11px] font-medium text-[#CBB7A4]">
+                Mobile {mobileRemainingSlots}/{slots.mobileTotal} left · PC {pcRemainingSlots}/
+                {slots.pcTotal} left
               </p>
               <p className="font-mono-tabular text-xs font-bold text-[#FBF4EB]">
                 Mobile {formatNaira(mobilePlan.priceNgn)} · PC {formatNaira(pcPlan.priceNgn)}

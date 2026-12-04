@@ -477,6 +477,54 @@ export function buildWelcomeEmail(params: {
 export class FulfillmentCoordinator {
   private orders = new Map<string, CustomerOrderRecord>();
   private welcomeEmailInFlight = new Set<string>();
+  private pcClaimed: number;
+  private pcTotal: number;
+  private mobileClaimed: number;
+  private mobileTotal: number;
+
+  constructor(initialSlots?: {
+    pcClaimed?: number;
+    pcTotal?: number;
+    mobileClaimed?: number;
+    mobileTotal?: number;
+  }) {
+    this.pcTotal = initialSlots?.pcTotal ?? SITE_CONFIG.pricing.totalLaunchSlots;
+    this.pcClaimed = Math.min(
+      this.pcTotal,
+      Math.max(0, initialSlots?.pcClaimed ?? SITE_CONFIG.pricing.claimedLaunchSlots)
+    );
+    this.mobileTotal = initialSlots?.mobileTotal ?? SITE_CONFIG.pricing.mobileTotalLaunchSlots;
+    this.mobileClaimed = Math.min(
+      this.mobileTotal,
+      Math.max(0, initialSlots?.mobileClaimed ?? SITE_CONFIG.pricing.mobileClaimedLaunchSlots)
+    );
+  }
+
+  getSlotCounts(): {
+    pcClaimed: number;
+    pcTotal: number;
+    mobileClaimed: number;
+    mobileTotal: number;
+  } {
+    return {
+      pcClaimed: this.pcClaimed,
+      pcTotal: this.pcTotal,
+      mobileClaimed: this.mobileClaimed,
+      mobileTotal: this.mobileTotal,
+    };
+  }
+
+  private incrementSlotForConfirmedPlan(plan: CheckoutPlanId, paymentReference: string): void {
+    // Exclude synthetic self-test references so Apps Script / unit test probes never skew real slots
+    if (paymentReference.startsWith('YTA_TEST_')) {
+      return;
+    }
+    if (plan === 'mobile') {
+      this.mobileClaimed = Math.min(this.mobileTotal, this.mobileClaimed + 1);
+    } else {
+      this.pcClaimed = Math.min(this.pcTotal, this.pcClaimed + 1);
+    }
+  }
 
   createPendingOrder(
     data: SanitizedCheckoutData,
@@ -542,7 +590,10 @@ export class FulfillmentCoordinator {
     }
 
     const paidDate = params.paymentDate || new Date().toISOString();
-    const resolvedPlan = existing?.plan || params.plan || (params.amountPaidNgn === PLAN_PRICING.mobile.amountNgn ? 'mobile' : 'pc');
+    const resolvedPlan =
+      existing?.plan ||
+      params.plan ||
+      (params.amountPaidNgn === PLAN_PRICING.mobile.amountNgn ? 'mobile' : 'pc');
     const planPricing = PLAN_PRICING[resolvedPlan];
 
     const record: CustomerOrderRecord = existing
@@ -572,6 +623,7 @@ export class FulfillmentCoordinator {
         };
 
     this.orders.set(paymentReference, record);
+    this.incrementSlotForConfirmedPlan(resolvedPlan, paymentReference);
     return { record, alreadyPaid: false };
   }
 

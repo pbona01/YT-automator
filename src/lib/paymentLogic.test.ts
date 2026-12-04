@@ -240,3 +240,75 @@ test('Mobile Edition requires GitHub username, skips coding-agent checkbox, and 
     false
   );
 });
+
+test('FulfillmentCoordinator starts at 15/30 PC and 5/20 Mobile and increments once only on confirmed payments', () => {
+  const coordinator = new FulfillmentCoordinator();
+  assert.deepEqual(coordinator.getSlotCounts(), {
+    pcClaimed: 15,
+    pcTotal: 30,
+    mobileClaimed: 5,
+    mobileTotal: 20,
+  });
+
+  const pcInput = validateCheckoutInput({
+    plan: 'pc',
+    fullName: 'Emeka Nwosu',
+    email: 'emeka@example.com',
+    whatsapp: '+2348023334444',
+    githubUsername: 'emeka-pc',
+    confirmComputer: true,
+    confirmAgent: true,
+    confirmApiSeparate: true,
+  });
+  assert.ok(pcInput.data);
+
+  const pcRef = 'YTA_PC_CONFIRM_01';
+  // Pending order MUST NOT increment slot count
+  coordinator.createPendingOrder(pcInput.data, pcRef);
+  assert.equal(coordinator.getSlotCounts().pcClaimed, 15);
+
+  // Confirmed PC payment increments PC from 15 -> 16
+  coordinator.markOrderPaid(pcRef, {
+    amountPaidNgn: 30000,
+    paymentDate: '2026-12-03T12:00:00.000Z',
+    plan: 'pc',
+  });
+  assert.equal(coordinator.getSlotCounts().pcClaimed, 16);
+  assert.equal(coordinator.getSlotCounts().mobileClaimed, 5);
+
+  // Repeated confirmation for same PC reference MUST NOT double-count
+  coordinator.markOrderPaid(pcRef, {
+    amountPaidNgn: 30000,
+    paymentDate: '2026-12-03T12:05:00.000Z',
+    plan: 'pc',
+  });
+  assert.equal(coordinator.getSlotCounts().pcClaimed, 16);
+
+  // Failed Mobile order MUST NOT increment slot count
+  const mobileInput = validateCheckoutInput({
+    plan: 'mobile',
+    fullName: 'Zainab Bello',
+    email: 'zainab@example.com',
+    whatsapp: '+2348035556666',
+    githubUsername: 'zainab-mob',
+    confirmComputer: true,
+    confirmApiSeparate: true,
+  });
+  assert.ok(mobileInput.data);
+
+  const failedMobileRef = 'YTA_MOB_FAILED_01';
+  coordinator.createPendingOrder(mobileInput.data, failedMobileRef);
+  coordinator.markOrderFailed(failedMobileRef, 'Cancelled');
+  assert.equal(coordinator.getSlotCounts().mobileClaimed, 5);
+
+  // Confirmed Mobile payment increments Mobile from 5 -> 6
+  const paidMobileRef = 'YTA_MOB_CONFIRM_02';
+  coordinator.createPendingOrder(mobileInput.data, paidMobileRef);
+  coordinator.markOrderPaid(paidMobileRef, {
+    amountPaidNgn: 15000,
+    paymentDate: '2026-12-03T12:10:00.000Z',
+    plan: 'mobile',
+  });
+  assert.equal(coordinator.getSlotCounts().mobileClaimed, 6);
+  assert.equal(coordinator.getSlotCounts().pcClaimed, 16);
+});

@@ -297,7 +297,63 @@ async function startServer() {
   // Standard JSON parser for all remaining routes
   app.use(express.json({ limit: '64kb' }));
 
-  app.get('/api/config/public', (_req: Request, res: Response) => {
+  app.get('/api/config/public', async (_req: Request, res: Response) => {
+    const cleanEnv = (val: string | undefined) => (val || '').trim().replace(/^["']|["']$/g, '');
+    const webhookUrl = cleanEnv(process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+    const webhookSecret = cleanEnv(
+      process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET
+    );
+
+    let slots = coordinator.getSlotCounts();
+
+    if (webhookUrl && webhookSecret && webhookUrl.startsWith('https://')) {
+      try {
+        const sheetRes = await fetch(webhookUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          signal: AbortSignal.timeout(4000),
+          body: JSON.stringify({
+            secret: webhookSecret,
+            action: 'get_slot_counts',
+          }),
+        });
+        const text = await sheetRes.text();
+        if (sheetRes.ok && !text.trim().startsWith('<')) {
+          const parsed = JSON.parse(text) as {
+            ok?: boolean;
+            slots?: {
+              pcClaimed?: number;
+              pcTotal?: number;
+              mobileClaimed?: number;
+              mobileTotal?: number;
+            };
+          };
+          if (parsed.ok && parsed.slots) {
+            const pcTotal = Number.isFinite(Number(parsed.slots.pcTotal))
+              ? Number(parsed.slots.pcTotal)
+              : slots.pcTotal;
+            const mobileTotal = Number.isFinite(Number(parsed.slots.mobileTotal))
+              ? Number(parsed.slots.mobileTotal)
+              : slots.mobileTotal;
+            slots = {
+              pcClaimed: Number.isFinite(Number(parsed.slots.pcClaimed))
+                ? Math.max(0, Math.min(pcTotal, Math.floor(Number(parsed.slots.pcClaimed))))
+                : slots.pcClaimed,
+              pcTotal,
+              mobileClaimed: Number.isFinite(Number(parsed.slots.mobileClaimed))
+                ? Math.max(0, Math.min(mobileTotal, Math.floor(Number(parsed.slots.mobileClaimed))))
+                : slots.mobileClaimed,
+              mobileTotal,
+            };
+          }
+        }
+      } catch {
+        // Keep local coordinator slot counts on timeout/offline
+      }
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       paystackConfigured: Boolean((process.env.PAYSTACK_SECRET_KEY || '').trim()),
       tiktokPixelId: (
@@ -307,6 +363,7 @@ async function startServer() {
       ).trim(),
       supportEmail: (process.env.SUPPORT_EMAIL || SITE_CONFIG.support.email).trim(),
       supportWhatsapp: (process.env.SUPPORT_WHATSAPP || SITE_CONFIG.support.whatsappUrl).trim(),
+      slots,
     });
   });
 

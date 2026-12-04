@@ -19,7 +19,12 @@ import {
   TERMS_PAGE,
   resolvePolicySlug,
 } from '@/src/config/policyContent';
-import { SITE_CONFIG, type CheckoutPlanId } from '@/src/config/siteConfig';
+import {
+  DEFAULT_LAUNCH_SLOTS,
+  SITE_CONFIG,
+  type CheckoutPlanId,
+  type LaunchSlotCounts,
+} from '@/src/config/siteConfig';
 import { captureUtmParams, initTikTokPixel } from '@/src/lib/analytics';
 
 interface RouteState {
@@ -46,14 +51,14 @@ export default function App() {
   const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlanId>('pc');
   const [supportEmail, setSupportEmail] = useState<string>(SITE_CONFIG.support.email);
   const [supportWhatsapp, setSupportWhatsapp] = useState<string>(SITE_CONFIG.support.whatsappUrl);
+  const [slots, setSlots] = useState<LaunchSlotCounts>(DEFAULT_LAUNCH_SLOTS);
 
   const policySlug = resolvePolicySlug(route.pathname);
 
-  useEffect(() => {
-    captureUtmParams();
-
+  const fetchPublicConfig = useCallback((forceFresh = false) => {
     let cancelled = false;
-    fetch('/api/config/public')
+    const endpoint = forceFresh ? '/api/config/public?fresh=1' : '/api/config/public';
+    fetch(endpoint, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then(
         (
@@ -61,6 +66,7 @@ export default function App() {
             tiktokPixelId?: string;
             supportEmail?: string;
             supportWhatsapp?: string;
+            slots?: Partial<LaunchSlotCounts>;
           } | null
         ) => {
           if (cancelled || !cfg) return;
@@ -73,6 +79,21 @@ export default function App() {
           if (cfg.supportWhatsapp) {
             setSupportWhatsapp(cfg.supportWhatsapp);
           }
+          if (cfg.slots && typeof cfg.slots === 'object') {
+            setSlots((prev) => ({
+              pcClaimed:
+                typeof cfg.slots?.pcClaimed === 'number' ? cfg.slots.pcClaimed : prev.pcClaimed,
+              pcTotal: typeof cfg.slots?.pcTotal === 'number' ? cfg.slots.pcTotal : prev.pcTotal,
+              mobileClaimed:
+                typeof cfg.slots?.mobileClaimed === 'number'
+                  ? cfg.slots.mobileClaimed
+                  : prev.mobileClaimed,
+              mobileTotal:
+                typeof cfg.slots?.mobileTotal === 'number'
+                  ? cfg.slots.mobileTotal
+                  : prev.mobileTotal,
+            }));
+          }
         }
       )
       .catch(() => {
@@ -83,6 +104,18 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    captureUtmParams();
+    return fetchPublicConfig(false);
+  }, [fetchPublicConfig]);
+
+  useEffect(() => {
+    if (route.pathname === '/') {
+      return fetchPublicConfig(true);
+    }
+    return undefined;
+  }, [route.pathname, fetchPublicConfig]);
 
   useEffect(() => {
     const onPopState = () => setRoute(readCurrentRoute());
@@ -174,6 +207,7 @@ export default function App() {
     <div className="min-h-screen bg-[#090706] text-[#FBF4EB]">
       <main>
         <HeroSection
+          slots={slots}
           onOpenCheckout={handleOpenCheckout}
           onSeeWhatItCreates={handleSeeWhatItCreates}
         />
@@ -183,9 +217,10 @@ export default function App() {
         <CreatorControlSection />
         <RequirementsSection />
         <IncludedSection />
-        <PricingSection onOpenCheckout={handleOpenCheckout} />
+        <PricingSection slots={slots} onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
         <FinalCtaAndFooter
+          slots={slots}
           onOpenCheckout={handleOpenCheckout}
           onNavigate={navigateTo}
           supportEmail={supportEmail}
@@ -196,6 +231,7 @@ export default function App() {
       <CheckoutModal
         open={checkoutOpen}
         initialPlan={checkoutPlan}
+        slots={slots}
         onClose={() => setCheckoutOpen(false)}
         onNavigateToSuccess={handleNavigateToSuccess}
       />

@@ -1,5 +1,12 @@
 export type CheckoutPlanId = 'pc' | 'mobile';
 
+export interface LaunchSlotCounts {
+  pcClaimed: number;
+  pcTotal: number;
+  mobileClaimed: number;
+  mobileTotal: number;
+}
+
 export interface PricingPlanConfig {
   id: CheckoutPlanId;
   label: string;
@@ -73,8 +80,9 @@ export const SITE_CONFIG = {
     initialPriceKobo: 3000000,
     optionalMonthlyNgn: 5000,
     totalLaunchSlots: 30,
-    claimedLaunchSlots: 6,
+    claimedLaunchSlots: 15,
     mobileTotalLaunchSlots: 20,
+    mobileClaimedLaunchSlots: 5,
     paymentTypeLabel: 'Giveaway Price · One-time payment',
     ctaLabel: 'Get access through Bene Mentorship',
     plans: {
@@ -500,6 +508,13 @@ export const SITE_CONFIG = {
     whatsappUrl: 'https://wa.me/2349042149436',
   },
 } as const;
+
+export const DEFAULT_LAUNCH_SLOTS: LaunchSlotCounts = {
+  pcClaimed: SITE_CONFIG.pricing.claimedLaunchSlots,
+  pcTotal: SITE_CONFIG.pricing.totalLaunchSlots,
+  mobileClaimed: SITE_CONFIG.pricing.mobileClaimedLaunchSlots,
+  mobileTotal: SITE_CONFIG.pricing.mobileTotalLaunchSlots,
+};
 
 export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString('en-NG')}`;

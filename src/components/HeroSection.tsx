@@ -17,10 +17,16 @@ import {
 import { BrandMark } from '@/src/components/BrandMark';
 import { FastVideoPlayer } from '@/src/components/FastVideoPlayer';
 import { MediaLightbox } from '@/src/components/MediaLightbox';
-import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
+import {
+  SITE_CONFIG,
+  formatNaira,
+  type CheckoutPlanId,
+  type LaunchSlotCounts,
+} from '@/src/config/siteConfig';
 import { cn } from '@/src/lib/utils';
 
 interface HeroSectionProps {
+  slots: LaunchSlotCounts;
   onOpenCheckout: (plan?: CheckoutPlanId) => void;
   onSeeWhatItCreates: () => void;
 }
@@ -34,6 +40,7 @@ const STUDIO_TABS: { id: StudioFocusTab; label: string; meta: string }[] = [
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  slots,
   onOpenCheckout,
   onSeeWhatItCreates,
 }) => {
@@ -50,7 +57,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const { media } = hero;
   const pcPlan = pricing.plans.pc;
   const mobilePlan = pricing.plans.mobile;
-  const pcRemainingSlots = Math.max(0, pricing.totalLaunchSlots - pricing.claimedLaunchSlots);
+  const pcRemainingSlots = Math.max(0, slots.pcTotal - slots.pcClaimed);
+  const mobileRemainingSlots = Math.max(0, slots.mobileTotal - slots.mobileClaimed);
 
   return (
     <section
@@ -212,9 +220,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <span className="mr-1.5 text-[#8E7968] line-through decoration-[#F97316]/75">
                     {formatNaira(pcPlan.regularPriceNgn)}
                   </span>
-                  {formatNaira(pcPlan.priceNgn)} · First {pricing.totalLaunchSlots} people (
-                  {pricing.claimedLaunchSlots}/{pricing.totalLaunchSlots} taken · {pcRemainingSlots}{' '}
-                  left)
+                  {formatNaira(pcPlan.priceNgn)} · First {slots.pcTotal} people ({slots.pcClaimed}/
+                  {slots.pcTotal} taken · {pcRemainingSlots} left)
                 </p>
               </div>
               <div className="flex flex-col gap-0.5 border-t border-[#F5D6B8]/10 pt-2.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
@@ -225,8 +232,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <span className="mr-1.5 text-[#8E7968] line-through decoration-[#F97316]/75">
                     {formatNaira(mobilePlan.regularPriceNgn)}
                   </span>
-                  {formatNaira(mobilePlan.priceNgn)} · For {pricing.mobileTotalLaunchSlots} people
-                  only
+                  {formatNaira(mobilePlan.priceNgn)} · First {slots.mobileTotal} people (
+                  {slots.mobileClaimed}/{slots.mobileTotal} taken · {mobileRemainingSlots} left)
                 </p>
               </div>
             </div>

@@ -1,21 +1,30 @@
 import React from 'react';
 import { ArrowRight, Check, Laptop, Lock, Smartphone } from 'lucide-react';
 import { PixelFox } from '@/src/components/PixelFox';
-import { SITE_CONFIG, formatNaira, type CheckoutPlanId } from '@/src/config/siteConfig';
+import {
+  SITE_CONFIG,
+  formatNaira,
+  type CheckoutPlanId,
+  type LaunchSlotCounts,
+} from '@/src/config/siteConfig';
 
 interface PricingSectionProps {
+  slots: LaunchSlotCounts;
   onOpenCheckout: (plan?: CheckoutPlanId) => void;
 }
 
-export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }) => {
+export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenCheckout }) => {
   const { pricing, brand } = SITE_CONFIG;
   const pcPlan = pricing.plans.pc;
   const mobilePlan = pricing.plans.mobile;
 
-  const remainingSlots = Math.max(0, pricing.totalLaunchSlots - pricing.claimedLaunchSlots);
-  const claimedPercent = Math.min(
+  const pcRemainingSlots = Math.max(0, slots.pcTotal - slots.pcClaimed);
+  const pcClaimedPercent = Math.min(100, Math.round((slots.pcClaimed / slots.pcTotal) * 100));
+
+  const mobileRemainingSlots = Math.max(0, slots.mobileTotal - slots.mobileClaimed);
+  const mobileClaimedPercent = Math.min(
     100,
-    Math.round((pricing.claimedLaunchSlots / pricing.totalLaunchSlots) * 100)
+    Math.round((slots.mobileClaimed / slots.mobileTotal) * 100)
   );
 
   return (
@@ -88,26 +97,26 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
               </div>
               <p className="mt-2 text-xs font-medium text-[#E7D8C9] sm:text-sm">
                 Slashed from {formatNaira(pcPlan.regularPriceNgn)} to {formatNaira(pcPlan.priceNgn)}{' '}
-                for the first {pricing.totalLaunchSlots} people only.
+                for the first {slots.pcTotal} people only.
               </p>
 
               {/* PC Launch Slot Availability Bar */}
               <div className="mt-4 rounded-xl border border-[#F5D6B8]/10 bg-[#110C09] p-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-mono-tabular font-semibold text-[#FDBA74]">
-                    {pricing.claimedLaunchSlots} of {pricing.totalLaunchSlots} slots taken
+                    {slots.pcClaimed} of {slots.pcTotal} slots taken
                   </span>
                   <span className="font-mono-tabular text-[#CBB7A4]">
-                    {remainingSlots} slots remaining
+                    {pcRemainingSlots} slots remaining
                   </span>
                 </div>
                 <div
                   className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#261B14]"
                   role="progressbar"
-                  aria-valuenow={pricing.claimedLaunchSlots}
+                  aria-valuenow={slots.pcClaimed}
                   aria-valuemin={0}
-                  aria-valuemax={pricing.totalLaunchSlots}
-                  aria-label={`${pricing.claimedLaunchSlots} of ${pricing.totalLaunchSlots} PC launch slots taken`}
+                  aria-valuemax={slots.pcTotal}
+                  aria-label={`${slots.pcClaimed} of ${slots.pcTotal} PC launch slots taken`}
                 >
                   <svg
                     viewBox="0 0 100 4"
@@ -124,7 +133,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
                     <rect
                       x="0"
                       y="0"
-                      width={claimedPercent}
+                      width={pcClaimedPercent}
                       height="4"
                       rx="2"
                       fill="url(#launchSlotFill)"
@@ -203,24 +212,49 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout }
               </div>
               <p className="mt-2 text-xs font-medium text-[#E7D8C9] sm:text-sm">
                 Slashed from {formatNaira(mobilePlan.regularPriceNgn)} to{' '}
-                {formatNaira(mobilePlan.priceNgn)} for the first {pricing.mobileTotalLaunchSlots}{' '}
-                people only.
+                {formatNaira(mobilePlan.priceNgn)} for the first {slots.mobileTotal} people only.
               </p>
 
-              {/* Mobile 20-Person Limited Offer Box */}
-              <div className="mt-4 rounded-xl border border-[#F97316]/25 bg-[#1B120C] p-3">
+              {/* Mobile Launch Slot Availability Bar */}
+              <div className="mt-4 rounded-xl border border-[#F5D6B8]/10 bg-[#110C09] p-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-mono-tabular font-semibold text-[#FDBA74]">
-                    Limited launch offer · {pricing.mobileTotalLaunchSlots} slots only
+                    {slots.mobileClaimed} of {slots.mobileTotal} slots taken
                   </span>
                   <span className="font-mono-tabular text-[#CBB7A4]">
-                    {formatNaira(mobilePlan.priceNgn)} one-time
+                    {mobileRemainingSlots} slots remaining
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#CBB7A4]">
-                  No laptop needed for basic agent-powered creation — runs inside Antigravity with
-                  MP4 &amp; ZIP download to your phone.
-                </p>
+                <div
+                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#261B14]"
+                  role="progressbar"
+                  aria-valuenow={slots.mobileClaimed}
+                  aria-valuemin={0}
+                  aria-valuemax={slots.mobileTotal}
+                  aria-label={`${slots.mobileClaimed} of ${slots.mobileTotal} Mobile launch slots taken`}
+                >
+                  <svg
+                    viewBox="0 0 100 4"
+                    preserveAspectRatio="none"
+                    className="block h-full w-full"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="mobileLaunchSlotFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#EA580C" />
+                        <stop offset="100%" stopColor="#FDBA74" />
+                      </linearGradient>
+                    </defs>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={mobileClaimedPercent}
+                      height="4"
+                      rx="2"
+                      fill="url(#mobileLaunchSlotFill)"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
 
