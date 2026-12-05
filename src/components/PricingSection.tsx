@@ -38,7 +38,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 sm:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[1120px] px-4 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-medium text-[#FB923C]">
             {brand.community} · PC vs. Mobile
@@ -46,7 +46,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
           <h2 className="mt-3 text-balance text-3xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
             {pricing.headline}
           </h2>
-          <p className="mt-3.5 text-base leading-relaxed text-[#CBB7A4] sm:text-lg">
+          <p className="mt-3.5 text-base leading-relaxed text-[#D8C7B7] sm:text-lg">
             Compare Full PC Studio and Mobile Agent Edition side-by-side. One-time payment — no
             compulsory monthly fee.
           </p>
@@ -77,18 +77,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
               </div>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#CBB7A4]">{pcPlan.summary}</p>
-            <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
-              {pcPlan.bestFor}
-            </p>
+            <div className="mt-4 flex flex-col justify-between lg:min-h-[144px]">
+              <p className="text-sm leading-relaxed text-[#CBB7A4]">{pcPlan.summary}</p>
+              <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
+                {pcPlan.bestFor}
+              </p>
+            </div>
 
             {/* PC One-Time Slashed Price */}
             <div className="mt-5 border-t border-[#F5D6B8]/10 pt-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-mono-tabular text-lg font-semibold text-[#8E7968] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
+                <span className="font-mono-tabular text-lg font-semibold text-[#A89584] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
                   {formatNaira(pcPlan.regularPriceNgn)}
                 </span>
-                <span className="font-mono-tabular text-4xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-5xl">
+                <span className="font-mono-tabular text-3xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-5xl">
                   {formatNaira(pcPlan.priceNgn)}
                 </span>
                 <span className="text-xs font-medium text-[#FDBA74] sm:text-sm">
@@ -145,7 +147,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
 
             {/* PC Includes List */}
             <div className="mt-5 flex-1 border-t border-[#F5D6B8]/10 pt-5">
-              <p className="text-xs font-semibold text-[#9C8776]">Includes</p>
+              <p className="text-xs font-semibold text-[#B8A392]">Includes</p>
               <ul className="mt-3 space-y-2.5">
                 {pcPlan.includes.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-[#FBF4EB]">
@@ -159,14 +161,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenCheckout('pc')}
-              className="btn-warm-sheen mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-5 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:text-[15px] cursor-pointer"
-            >
-              <span>{pcPlan.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
+            <div className="mt-6 border-t border-[#F5D6B8]/10 pt-4">
+              <p className="text-xs leading-relaxed text-[#D8C7B7]">
+                <strong className="font-semibold text-[#FBF4EB]">How it runs:</strong>{' '}
+                {pcPlan.setupClarification}
+              </p>
+              <button
+                type="button"
+                onClick={() => onOpenCheckout('pc')}
+                className="btn-warm-sheen mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-4 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:px-5 sm:text-[15px] cursor-pointer"
+              >
+                <span>{pcPlan.ctaLabel}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           </article>
 
           {/* Card 2: YT Automator Mobile — Agent Edition (₦25,000 -> ₦15,000 for 20 people only) */}
@@ -192,18 +200,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
               </div>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#CBB7A4]">{mobilePlan.summary}</p>
-            <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
-              {mobilePlan.bestFor}
-            </p>
+            <div className="mt-4 flex flex-col justify-between lg:min-h-[144px]">
+              <p className="text-sm leading-relaxed text-[#CBB7A4]">{mobilePlan.summary}</p>
+              <p className="mt-2.5 text-xs font-semibold text-[#FBF4EB] sm:text-sm">
+                {mobilePlan.bestFor}
+              </p>
+            </div>
 
             {/* Mobile One-Time Slashed Price */}
             <div className="mt-5 border-t border-[#F5D6B8]/10 pt-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-mono-tabular text-lg font-semibold text-[#8E7968] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
+                <span className="font-mono-tabular text-lg font-semibold text-[#A89584] line-through decoration-[#F97316]/80 decoration-2 sm:text-xl">
                   {formatNaira(mobilePlan.regularPriceNgn)}
                 </span>
-                <span className="font-mono-tabular text-4xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-5xl">
+                <span className="font-mono-tabular text-3xl font-extrabold tracking-[-0.03em] text-[#FBF4EB] sm:text-5xl">
                   {formatNaira(mobilePlan.priceNgn)}
                 </span>
                 <span className="text-xs font-medium text-[#FDBA74] sm:text-sm">
@@ -260,7 +270,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
 
             {/* Mobile Includes List */}
             <div className="mt-5 flex-1 border-t border-[#F5D6B8]/10 pt-5">
-              <p className="text-xs font-semibold text-[#9C8776]">Includes</p>
+              <p className="text-xs font-semibold text-[#B8A392]">Includes</p>
               <ul className="mt-3 space-y-2.5">
                 {mobilePlan.includes.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm text-[#FBF4EB]">
@@ -274,14 +284,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ slots, onOpenChe
               </ul>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenCheckout('mobile')}
-              className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#F97316]/50 bg-[#22150D] px-5 py-3 text-center text-sm font-semibold text-[#FFF4EA] transition-all duration-150 hover:border-[#F97316] hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:text-[15px] cursor-pointer"
-            >
-              <span>{mobilePlan.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
+            <div className="mt-6 border-t border-[#F5D6B8]/10 pt-4">
+              <p className="text-xs leading-relaxed text-[#D8C7B7]">
+                <strong className="font-semibold text-[#FBF4EB]">How it runs:</strong>{' '}
+                {mobilePlan.setupClarification}
+              </p>
+              <button
+                type="button"
+                onClick={() => onOpenCheckout('mobile')}
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#F97316]/50 bg-[#22150D] px-4 py-3 text-center text-sm font-semibold text-[#FFF4EA] transition-all duration-150 hover:border-[#F97316] hover:bg-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:px-5 sm:text-[15px] cursor-pointer"
+              >
+                <span>{mobilePlan.ctaLabel}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           </article>
         </div>
 

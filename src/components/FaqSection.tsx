@@ -42,12 +42,12 @@ export const FaqSection: React.FC = () => {
                   onClick={() => toggle(item.id)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  className="flex w-full items-center justify-between gap-6 py-5 text-left text-[15px] font-semibold text-[#FBF4EB] transition-colors hover:text-[#FDBA74] focus-visible:outline-none focus-visible:text-[#FDBA74] sm:py-6 sm:text-base cursor-pointer"
+                  className="flex min-h-12 w-full items-center justify-between gap-6 rounded-md py-4 text-left text-[15px] font-semibold text-[#FBF4EB] transition-colors hover:text-[#FDBA74] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:py-5 sm:text-base cursor-pointer"
                 >
                   <span>{item.question}</span>
                   <ChevronDown
                     className={cn(
-                      'h-5 w-5 shrink-0 text-[#9C8776] transition-transform duration-200',
+                      'h-5 w-5 shrink-0 text-[#B8A392] transition-transform duration-200',
                       isOpen && 'rotate-180 text-[#FB923C]'
                     )}
                     aria-hidden="true"

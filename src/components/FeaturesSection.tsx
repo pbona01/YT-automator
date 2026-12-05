@@ -10,14 +10,12 @@ export const FeaturesSection: React.FC = () => {
     >
       <div className="mx-auto w-full max-w-[960px] px-4 sm:px-8">
         <div className="max-w-xl">
-          <p className="text-xs font-semibold tracking-wide text-[#FB923C] uppercase sm:text-sm sm:normal-case sm:font-medium sm:tracking-normal">
-            Straight to the Point
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:mt-2 sm:text-4xl">
+          <p className="text-sm font-medium text-[#FB923C]">Straight to the Point</p>
+          <h2 className="mt-2 text-balance text-2xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-4xl">
             What it can do vs. what it can&apos;t
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-[#CBB7A4] sm:mt-2.5 sm:text-base">
-            Everything built to help you ship videos faster — and zero hidden surprises.
+          <p className="mt-2.5 text-sm leading-relaxed text-[#D8C7B7] sm:text-base">
+            Everything built to help you ship videos faster — and clear expectations upfront.
           </p>
         </div>
 

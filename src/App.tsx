@@ -22,6 +22,7 @@ import {
 import {
   DEFAULT_LAUNCH_SLOTS,
   SITE_CONFIG,
+  formatNaira,
   type CheckoutPlanId,
   type LaunchSlotCounts,
 } from '@/src/config/siteConfig';
@@ -32,7 +33,9 @@ interface RouteState {
   reference: string | null;
 }
 
-const DEFAULT_DOCUMENT_TITLE = 'YT Automator — Local Video Automation (₦30,000 One-Time)';
+const DEFAULT_DOCUMENT_TITLE = `YT Automator — Local Video Automation (${formatNaira(
+  SITE_CONFIG.pricing.plans.pc.priceNgn
+)} One-Time)`;
 
 function readCurrentRoute(): RouteState {
   if (typeof window === 'undefined') {
@@ -167,9 +170,10 @@ export default function App() {
   }, []);
 
   const handleSeeWhatItCreates = useCallback(() => {
-    const showcase = document.getElementById('storyboard');
-    if (showcase) {
-      showcase.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const gallery = document.getElementById('previews') || document.getElementById('storyboard');
+    if (gallery) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      gallery.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   }, []);
 
@@ -211,9 +215,9 @@ export default function App() {
           onOpenCheckout={handleOpenCheckout}
           onSeeWhatItCreates={handleSeeWhatItCreates}
         />
-        <FeaturesSection />
-        <HowItWorksSection />
         <StoryboardSpotlightSection />
+        <HowItWorksSection />
+        <FeaturesSection />
         <CreatorControlSection />
         <RequirementsSection />
         <IncludedSection />

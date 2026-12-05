@@ -73,11 +73,11 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             Edition inside Antigravity.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={() => onOpenCheckout('pc')}
-              className="btn-warm-sheen inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-6 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:text-[15px] cursor-pointer"
+              className="btn-warm-sheen inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F97316] to-[#D94E0B] px-4 py-3 text-center text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/35 shadow-[0_14px_38px_rgba(234,88,12,0.28)] transition-all duration-150 hover:from-[#FB8229] hover:to-[#EA580C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:whitespace-nowrap sm:px-6 sm:text-[15px] cursor-pointer"
             >
               <Laptop className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{pcPlan.ctaLabel}</span>
@@ -87,21 +87,21 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
             <button
               type="button"
               onClick={() => onOpenCheckout('mobile')}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#F97316]/50 bg-[#1B120C] px-6 py-3 text-center text-sm font-semibold text-[#FBF4EB] transition-colors duration-150 hover:border-[#F97316] hover:bg-[#261810] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:text-[15px] cursor-pointer"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#F97316]/50 bg-[#1B120C] px-4 py-3 text-center text-sm font-semibold text-[#FBF4EB] transition-colors duration-150 hover:border-[#F97316] hover:bg-[#261810] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:w-auto sm:whitespace-nowrap sm:px-6 sm:text-[15px] cursor-pointer"
             >
               <Smartphone className="h-4 w-4 shrink-0 text-[#FB923C]" aria-hidden="true" />
               <span>{mobilePlan.ctaLabel}</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-[#FDBA74]" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-4 font-mono-tabular text-xs text-[#9C8776] sm:text-sm">
+          <p className="mt-4 font-mono-tabular text-xs text-[#CBB7A4] sm:text-sm">
             PC:{' '}
-            <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
+            <span className="mr-1 text-[#A89584] line-through decoration-[#F97316]/80">
               {formatNaira(pcPlan.regularPriceNgn)}
             </span>
             {formatNaira(pcPlan.priceNgn)} ({pcRemainingSlots} of {slots.pcTotal} slots left) ·
             Mobile:{' '}
-            <span className="mr-1 text-[#7D6A5C] line-through decoration-[#F97316]/75">
+            <span className="mr-1 text-[#A89584] line-through decoration-[#F97316]/80">
               {formatNaira(mobilePlan.regularPriceNgn)}
             </span>
             {formatNaira(mobilePlan.priceNgn)} ({mobileRemainingSlots} of {slots.mobileTotal} slots
@@ -182,21 +182,21 @@ export const FinalCtaAndFooter: React.FC<FinalCtaAndFooterProps> = ({
 
       {/* Compact Sticky Mobile CTA with safe-area clearance */}
       {showStickyMobileCta && (
-        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden">
-          <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+        <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F5D6B8]/14 bg-[#110C09]/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden">
+          <div className="mx-auto flex max-w-md items-center justify-between gap-2.5">
             <div className="min-w-0">
-              <p className="font-mono-tabular truncate text-[11px] font-medium text-[#CBB7A4]">
-                Mobile {mobileRemainingSlots}/{slots.mobileTotal} left · PC {pcRemainingSlots}/
+              <p className="font-mono-tabular truncate text-[11px] font-medium text-[#D8C7B7]">
+                Mobile {mobileRemainingSlots}/{slots.mobileTotal} · PC {pcRemainingSlots}/
                 {slots.pcTotal} left
               </p>
-              <p className="font-mono-tabular text-xs font-bold text-[#FBF4EB]">
+              <p className="font-mono-tabular truncate text-xs font-bold text-[#FBF4EB]">
                 Mobile {formatNaira(mobilePlan.priceNgn)} · PC {formatNaira(pcPlan.priceNgn)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onOpenCheckout('mobile')}
-              className="btn-warm-sheen inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#EA580C] px-4 text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/30 hover:bg-[#F97316] cursor-pointer"
+              className="btn-warm-sheen inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#EA580C] px-3.5 text-sm font-semibold text-[#FFF9F4] ring-1 ring-[#FDBA74]/30 hover:bg-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] cursor-pointer"
             >
               <span>Get Access</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

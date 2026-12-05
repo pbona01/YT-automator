@@ -21,9 +21,32 @@ export interface PricingPlanConfig {
   sheetPlanLabel: string;
   summary: string;
   bestFor: string;
+  setupClarification: string;
   ecosystemSummary: string;
   ctaLabel: string;
   includes: string[];
+}
+
+export interface VerifiedVideoPreview {
+  id: string;
+  shortTitle: string;
+  title: string;
+  category: string;
+  durationLabel: string;
+  formatLabel: string;
+  description: string;
+  videoSrc: string;
+  posterSrc: string;
+}
+
+export interface VerifiedStillPreview {
+  id: string;
+  step: string;
+  title: string;
+  summary: string;
+  mediaSrc: string;
+  mediaAlt: string;
+  caption: string;
 }
 
 export interface FeatureItem {
@@ -60,6 +83,16 @@ export interface FaqItem {
   answer: string;
 }
 
+export function formatNaira(amount: number): string {
+  return `₦${amount.toLocaleString('en-NG')}`;
+}
+
+const PC_REGULAR_PRICE_NGN = 55000;
+const PC_PRICE_NGN = 30000;
+const MOBILE_REGULAR_PRICE_NGN = 25000;
+const MOBILE_PRICE_NGN = 15000;
+const OPTIONAL_MONTHLY_NGN = 5000;
+
 export const SITE_CONFIG = {
   brand: {
     name: 'YT Automator',
@@ -75,10 +108,10 @@ export const SITE_CONFIG = {
     headline: 'One ecosystem. Two ways to create.',
     currency: 'NGN' as const,
     currencySymbol: '₦',
-    regularPriceNgn: 55000,
-    initialPriceNgn: 30000,
-    initialPriceKobo: 3000000,
-    optionalMonthlyNgn: 5000,
+    regularPriceNgn: PC_REGULAR_PRICE_NGN,
+    initialPriceNgn: PC_PRICE_NGN,
+    initialPriceKobo: PC_PRICE_NGN * 100,
+    optionalMonthlyNgn: OPTIONAL_MONTHLY_NGN,
     totalLaunchSlots: 30,
     claimedLaunchSlots: 15,
     mobileTotalLaunchSlots: 20,
@@ -93,20 +126,22 @@ export const SITE_CONFIG = {
         tagline: 'Your complete video-production workspace.',
         shortLabel: 'PC (Windows / Mac)',
         badge: 'Full PC Edition',
-        regularPriceNgn: 55000,
-        priceNgn: 30000,
-        priceKobo: 3000000,
+        regularPriceNgn: PC_REGULAR_PRICE_NGN,
+        priceNgn: PC_PRICE_NGN,
+        priceKobo: PC_PRICE_NGN * 100,
         paymentTypeLabel: 'Giveaway Price · One-time payment',
-        sheetPlanLabel: 'PC Edition — ₦30,000 (1-Time)',
+        sheetPlanLabel: `PC Edition — ${formatNaira(PC_PRICE_NGN)} (1-Time)`,
         summary:
-          'Build long-form YouTube videos, Shorts, clips, storyboards, motion graphics and custom editing styles from one powerful local studio. Browse all official style previews, source visuals, edit scenes, review projects, render final MP4s and keep every project safely on your PC.',
+          'Build long-form YouTube videos, Shorts, clips, storyboards, motion graphics and custom editing styles from one powerful local studio. Browse all official style previews inside the app, source visuals, edit scenes, review projects, render final MP4s and keep every project safely on your PC.',
         bestFor: 'Best for creators who want the full YT Automator experience.',
+        setupClarification:
+          'Local Windows 10/11 or macOS workspace — requires one-time setup with a coding agent (Codex, Claude Code, Cursor, or similar).',
         ecosystemSummary:
           'Use PC Studio when you want maximum power, deeper studios and permanent local projects.',
-        ctaLabel: 'Get PC Studio — ₦30,000',
+        ctaLabel: `Get PC Studio — ${formatNaira(PC_PRICE_NGN)}`,
         includes: [
           'Full YT Automator studio suite',
-          '47 official editing styles and moving previews',
+          '47 official editing styles and in-app moving previews',
           'Full project, render and asset management',
           'Long-form videos, Shorts, clips and motion design',
           'Deep Style Reaper analysis and saved custom styles',
@@ -124,22 +159,24 @@ export const SITE_CONFIG = {
         tagline: 'Create from your phone with your coding agent.',
         shortLabel: 'Mobile (Antigravity)',
         badge: 'Agent Edition · Phone',
-        regularPriceNgn: 25000,
-        priceNgn: 15000,
-        priceKobo: 1500000,
+        regularPriceNgn: MOBILE_REGULAR_PRICE_NGN,
+        priceNgn: MOBILE_PRICE_NGN,
+        priceKobo: MOBILE_PRICE_NGN * 100,
         paymentTypeLabel: 'First 20 People Only · One-time payment',
-        sheetPlanLabel: 'Mobile Edition — ₦15,000 (1-Time)',
+        sheetPlanLabel: `Mobile Edition — ${formatNaira(MOBILE_PRICE_NGN)} (1-Time)`,
         summary:
-          'Open YT Automator Mobile inside Antigravity, browse styles, paste a script or voice-over, approve the plan and let your agent build the video in its workspace. Preview the result, request changes, then download your MP4 and project ZIP to your phone.',
+          'Open YT Automator Mobile inside Antigravity, browse in-product styles, paste a script or voice-over, approve the plan and let your agent build the video in its workspace. Preview the result, request changes, then download your MP4 and project ZIP to your phone.',
         bestFor: 'Best for quick creation, testing ideas and working anywhere.',
+        setupClarification:
+          'Runs through Antigravity with your coding agent — not a standalone phone app.',
         ecosystemSummary:
           'Use Mobile when you want to create, review and export from your phone with an AI coding agent.',
-        ctaLabel: 'Get Mobile Edition — ₦15,000',
+        ctaLabel: `Get Mobile Edition — ${formatNaira(MOBILE_PRICE_NGN)}`,
         includes: [
-          'Phone-friendly style browser',
-          '47 official style previews',
+          'Phone-friendly in-product style browser',
+          '47 official in-product style previews',
           'Agent-powered video planning and rendering',
-          'Reap a Style from authorised references',
+          'Build original styles from authorized references',
           'Save personal styles with STYLE.md and SKILL.md',
           'MP4 and project ZIP export',
           'No laptop needed for basic agent-powered creation',
@@ -153,16 +190,16 @@ export const SITE_CONFIG = {
       'One month of FREE updates',
       'One month of FREE private community access',
     ],
-    optionalRenewalHeadline: 'After the first month, ₦5,000/month is completely OPTIONAL.',
+    optionalRenewalHeadline: `After the first month, ${formatNaira(OPTIONAL_MONTHLY_NGN)}/month is completely OPTIONAL.`,
     optionalRenewalBody:
       'If you don’t renew, you can still use your existing version of the tool. You just won’t receive new updates or have access to the private community.',
     noCompulsoryMonthlyNote: 'No compulsory monthly payment.',
   },
 
   navigation: [
-    { label: 'Features', href: '#features' },
+    { label: 'Previews', href: '#previews' },
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Storyboard', href: '#storyboard' },
+    { label: 'Capabilities', href: '#features' },
     { label: 'PC vs Mobile', href: '#pricing' },
     { label: 'FAQ', href: '#faq' },
   ],
@@ -171,12 +208,12 @@ export const SITE_CONFIG = {
     eyebrow: 'PC Studio & Mobile Agent Edition · Bene Mentorship',
     headline: 'Turn ideas into videos people watch.',
     subheadline:
-      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or permitted reference — on PC or right from your phone.',
-    primaryCta: 'Get PC Studio — ₦30,000',
-    mobileCta: 'Get Mobile Edition — ₦15,000',
+      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or authorized reference — on PC or through Antigravity on your phone.',
+    primaryCta: `Get PC Studio — ${formatNaira(PC_PRICE_NGN)}`,
+    mobileCta: `Get Mobile Edition — ${formatNaira(MOBILE_PRICE_NGN)}`,
     secondaryCta: 'See what it creates',
     trustLine:
-      'Choose Full PC Studio on your computer or Mobile Agent Edition inside Antigravity.',
+      'PC is a local Windows/macOS workspace (coding-agent setup); Mobile runs through Antigravity, not a standalone app.',
     media: {
       workspaceScreenshot: '/assets/aistudio/image_ef011d67.webp',
       styleReapingImage: '/assets/aistudio/image_fcf61c16.webp',
@@ -188,46 +225,105 @@ export const SITE_CONFIG = {
     },
   },
 
+  previews: {
+    eyebrow: 'Verified Output Previews',
+    headline: 'Real videos and storyboards rendered with YT Automator.',
+    description:
+      'Watch two real exports rendered with YT Automator and inspect the actual Style Reaping and scene-review captures behind them. Click any preview to watch — only one plays at a time.',
+    catalogHonestyNote:
+      'Showing the 2 real video exports and 2 workflow captures currently published here. All 47 official style previews are browsable inside the PC Studio and Mobile Agent workspaces after access.',
+    videos: [
+      {
+        id: 'flight-305',
+        shortTitle: 'Flight 305',
+        title: 'Flight 305 — True Crime Showcase',
+        category: 'Documentary',
+        durationLabel: '01:09',
+        formatLabel: '720p Web Preview',
+        description:
+          'A complete 1-minute true crime documentary edit built with YT Automator: archival document motion graphics, scene transitions, synchronized narration, pacing, and clean captions.',
+        videoSrc: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
+        posterSrc: '/assets/aistudio/true_crime_poster.webp',
+      },
+      {
+        id: 'iron-chronicle',
+        shortTitle: 'The Iron Chronicle',
+        title: 'The Iron Chronicle — Animated Story Review',
+        category: 'Visual Storyboard',
+        durationLabel: '0:26',
+        formatLabel: 'Local MP4 Export',
+        description:
+          'Animated story scenes, callout captions, evidence board frames, and infographic sequences synced to voice-over timing and exported locally.',
+        videoSrc: '/assets/aistudio/reel_14a927f7.mp4',
+        posterSrc: '/assets/aistudio/reel_poster.webp',
+      },
+    ] as VerifiedVideoPreview[],
+    stills: [
+      {
+        id: 'style-reaping',
+        step: 'Storyboard Capture 01',
+        title: 'Style Reaping — Reference vs. Original Direction',
+        summary:
+          'Study an authorized reference’s pacing, title cards, and scene rhythm to build an original reusable style without copying footage.',
+        mediaSrc: '/assets/aistudio/image_fcf61c16.webp',
+        mediaAlt:
+          'YT Automator Style Reaping comparison showing reference framing on the left and original Iron Chronicle style scenes on the right',
+        caption: 'Reference pacing vs. original visual direction (click to inspect full size)',
+      },
+      {
+        id: 'storyboard-sheet',
+        step: 'Storyboard Capture 02',
+        title: 'Storyboard Scene Sheet — Review Before Rendering',
+        summary:
+          'YT Automator maps every scene frame-by-frame so you can inspect visual continuity or regenerate any frame before rendering the final MP4.',
+        mediaSrc: '/assets/aistudio/image_4ca10dfa.webp',
+        mediaAlt:
+          'YT Automator working on The Iron Chronicle video showing the full generated storyboard scene sheet',
+        caption: 'Full storyboard contact sheet generated for review (click to inspect full size)',
+      },
+    ] as VerifiedStillPreview[],
+  },
+
   features: [
     {
-      id: 'replicate-faceless-style',
-      title: 'Replicate any faceless video style fast',
-      description: 'Match the pacing, rhythm, and look of top faceless channels.',
+      id: 'original-visual-direction',
+      title: 'Build an original visual direction from an authorized reference',
+      description: 'Study pacing, rhythm, and title structure to save your own reusable style.',
       studioTag: 'Style',
       iconKey: 'style',
     },
     {
       id: 'script-to-video',
       title: 'Turn scripts or voice-overs into full videos',
-      description: 'Go from raw script or audio to a finished MP4 in minutes.',
+      description: 'Go from raw script or narration audio to a reviewed, rendered MP4.',
       studioTag: 'Long-Form',
       iconKey: 'script',
     },
     {
       id: 'visual-storyboard',
-      title: 'Auto-create scene visuals & sync to your audio',
-      description: 'Generates visuals per scene so you just review and export.',
+      title: 'Generate scene visuals and sync them to your audio',
+      description: 'Drafts visuals per scene so you review, swap, and approve before export.',
       studioTag: 'Storyboard',
       iconKey: 'storyboard',
     },
     {
       id: 'shorts-and-social',
-      title: 'Pump out YouTube Shorts, Reels & TikToks',
-      description: 'Build scroll-stopping vertical videos without editing for hours.',
+      title: 'Build YouTube Shorts, Reels, and TikToks faster',
+      description: 'Assemble vertical edits with pacing and captions without starting from scratch.',
       studioTag: 'Shorts',
       iconKey: 'shorts',
     },
     {
       id: 'clip-studio',
-      title: 'Turn podcasts & long videos into viral-ready clips',
-      description: 'Pull punchy moments with clean captions automatically.',
+      title: 'Turn podcasts and long videos into captioned clips',
+      description: 'Extract strong moments from long recordings with clean timed captions.',
       studioTag: 'Clips',
       iconKey: 'clips',
     },
     {
       id: 'motion-design-lab',
-      title: 'Add pro captions, transitions & motion graphics',
-      description: 'Make your videos look high-budget straight from your PC.',
+      title: 'Add captions, transitions, and motion graphics',
+      description: 'Combine visual overlays, callouts, and structured motion inside your studio.',
       studioTag: 'Motion',
       iconKey: 'motion',
     },
@@ -241,23 +337,23 @@ export const SITE_CONFIG = {
     },
     {
       id: 'no-phone-or-cloud',
-      title: 'Run the full PC desktop app on a phone (choose Mobile Edition below)',
-      description: 'The full PC edition runs on Windows 10/11 or Mac; phone creators can pick the Mobile Edition.',
+      title: 'Run as a standalone phone app (PC is local desktop; Mobile runs through Antigravity)',
+      description: 'PC Studio runs locally on Windows 10/11 or macOS; Mobile runs inside Antigravity with your coding agent.',
     },
     {
       id: 'no-one-click-magic',
-      title: 'Skip your final check (you still preview before export)',
-      description: 'You still check scenes and fix anything that looks off.',
+      title: 'Skip your final check (you still preview scenes before export)',
+      description: 'You still review scenes and fix or regenerate anything that looks off.',
     },
     {
       id: 'no-free-api-credits',
-      title: 'Include free AI API credits (you use your own key)',
-      description: 'Optional Gemini images or voices use your own API key.',
+      title: 'Include free AI API credits (optional Gemini images/voices use your own key)',
+      description: 'Optional Gemini images or voices use your own API key and billing.',
     },
     {
       id: 'no-guaranteed-virality',
       title: 'Guarantee viral views or YouTube monetization',
-      description: 'Speeds up editing; results still depend on your content.',
+      description: 'Speeds up production; results still depend on your script and publishing strategy.',
     },
   ],
 
@@ -265,30 +361,23 @@ export const SITE_CONFIG = {
     {
       number: '01',
       label: 'Step 1',
-      title: 'Bring your idea',
+      title: 'Bring a script or voice-over',
       description:
-        'Start with a script, voice-over, topic, uploaded video, podcast or permitted reference link.',
+        'Start by pasting a script, uploading your voice-over narration, or supplying an authorized reference link to guide pacing and visual direction.',
     },
     {
       number: '02',
       label: 'Step 2',
-      title: 'Choose your direction',
+      title: 'Review the scenes',
       description:
-        'Pick a built-in preset, create your own style, or choose a visual direction for your project.',
+        'Preview the generated scene plan, images, clips, and captions frame-by-frame. Regenerate or swap anything that does not fit before rendering.',
     },
     {
       number: '03',
       label: 'Step 3',
-      title: 'Review before rendering',
+      title: 'Export the video',
       description:
-        'Preview scene plans, images, clips and captions. Regenerate or replace anything that does not fit.',
-    },
-    {
-      number: '04',
-      label: 'Step 4',
-      title: 'Export your video',
-      description:
-        'Render a complete MP4 locally on your computer, with project files and credits where required.',
+        'Render your final MP4 locally on your PC (or export your MP4 and project ZIP from Antigravity on Mobile), ready to publish or refine in CapCut/Premiere.',
     },
   ] as StepItem[],
 
@@ -303,12 +392,12 @@ export const SITE_CONFIG = {
         step: 'Stage 01',
         title: 'Style Reaping & Direction',
         summary:
-          'Study a permitted reference’s pacing, title cards, and scene rhythm to build an original reusable style without copying.',
+          'Study an authorized reference’s pacing, title cards, and scene rhythm to build an original reusable style without copying.',
         mediaType: 'image' as const,
         mediaSrc: '/assets/aistudio/image_fcf61c16.webp',
         mediaAlt:
           'YT Automator Style Reaping comparison showing reference framing on the left and original Iron Chronicle style scenes on the right',
-        caption: 'Reference pacing vs. original style clone (click to zoom)',
+        caption: 'Reference pacing vs. original visual direction (click to zoom)',
       },
       {
         id: 'scenes',
@@ -479,20 +568,20 @@ export const SITE_CONFIG = {
     },
     {
       id: 'api-costs-included',
-      question: 'Are API costs included in the ₦30,000?',
+      question: `Are API costs included in the ${formatNaira(PC_PRICE_NGN)} / ${formatNaira(MOBILE_PRICE_NGN)} price?`,
       answer:
-        'No. The ₦30,000 one-time payment covers all YT Automator features, installation and setup guidance, one month of free updates, and one month of free private community access. Optional third-party services, AI API usage, proxies and similar accounts are paid for by the customer if they choose to use them.',
+        `No. Your one-time payment (${formatNaira(PC_PRICE_NGN)} for PC Studio or ${formatNaira(MOBILE_PRICE_NGN)} for Mobile Agent Edition) covers YT Automator access, setup guidance, one month of free updates, and one month of free private community access. Optional third-party services, AI API usage, proxies and similar accounts are paid for by the customer if they choose to use them.`,
     },
     {
       id: 'where-projects-saved',
       question: 'Where are my projects saved?',
-      answer: 'Projects are saved locally on the customer’s computer.',
+      answer: 'Projects are saved locally on the customer’s computer (or downloaded as MP4 and project ZIP from Antigravity on Mobile).',
     },
     {
       id: 'how-updates-work',
-      question: 'How do updates and the optional ₦5,000/month work?',
+      question: `How do updates and the optional ${formatNaira(OPTIONAL_MONTHLY_NGN)}/month work?`,
       answer:
-        'Your ₦30,000 one-time payment includes one month of free updates through the private GitHub repository and one month of free private community access. After the first month, ₦5,000/month is completely optional — there is no compulsory monthly payment. If you do not renew, you can keep using your existing version of YT Automator locally; you just will not receive new updates or private community access.',
+        `Your one-time payment includes one month of free updates through the private GitHub repository and one month of free private community access. After the first month, ${formatNaira(OPTIONAL_MONTHLY_NGN)}/month is completely optional — there is no compulsory monthly payment. If you do not renew, you can keep using your existing version of YT Automator; you just will not receive new updates or private community access.`,
     },
     {
       id: 'share-repo-access',
@@ -515,7 +604,3 @@ export const DEFAULT_LAUNCH_SLOTS: LaunchSlotCounts = {
   mobileClaimed: SITE_CONFIG.pricing.mobileClaimedLaunchSlots,
   mobileTotal: SITE_CONFIG.pricing.mobileTotalLaunchSlots,
 };
-
-export function formatNaira(amount: number): string {
-  return `₦${amount.toLocaleString('en-NG')}`;
-}
