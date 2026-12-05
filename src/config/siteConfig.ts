@@ -197,23 +197,22 @@ export const SITE_CONFIG = {
   },
 
   navigation: [
-    { label: 'Previews', href: '#previews' },
+    { label: 'Styles', href: '#styles' },
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Capabilities', href: '#features' },
     { label: 'PC vs Mobile', href: '#pricing' },
     { label: 'FAQ', href: '#faq' },
   ],
 
   hero: {
-    eyebrow: 'PC Studio & Mobile Agent Edition · Bene Mentorship',
-    headline: 'Turn ideas into videos people watch.',
+    eyebrow: 'YT AUTOMATOR',
+    headline: 'Turn a script or voice-over into a faceless YouTube video.',
     subheadline:
-      'YT Automator helps you plan, source, edit and render YouTube videos, Shorts, clips and visual stories from a script, voice-over, idea or authorized reference — on PC or through Antigravity on your phone.',
-    primaryCta: `Get PC Studio — ${formatNaira(PC_PRICE_NGN)}`,
+      'Plan your scenes, review or replace visuals, and export a finished MP4.',
+    primaryCta: 'See what it creates',
     mobileCta: `Get Mobile Edition — ${formatNaira(MOBILE_PRICE_NGN)}`,
-    secondaryCta: 'See what it creates',
+    secondaryCta: 'Compare editions',
     trustLine:
-      'PC is a local Windows/macOS workspace (coding-agent setup); Mobile runs through Antigravity, not a standalone app.',
+      'PC Studio for Windows and macOS · Mobile Agent Edition runs through Antigravity.',
     media: {
       workspaceScreenshot: '/assets/aistudio/image_ef011d67.webp',
       styleReapingImage: '/assets/aistudio/image_fcf61c16.webp',
@@ -226,30 +225,29 @@ export const SITE_CONFIG = {
   },
 
   previews: {
-    eyebrow: 'Verified Output Previews',
-    headline: 'Real videos and storyboards rendered with YT Automator.',
-    description:
-      'Watch two real exports rendered with YT Automator and inspect the actual Style Reaping and scene-review captures behind them. Click any preview to watch — only one plays at a time.',
+    eyebrow: 'STYLE LIBRARY',
+    headline: 'See what you can make.',
+    description: 'Tap a style to watch a real preview.',
     catalogHonestyNote:
-      'Showing the 2 real video exports and 2 workflow captures currently published here. All 47 official style previews are browsable inside the PC Studio and Mobile Agent workspaces after access.',
+      'Two verified MP4 exports are shown publicly here. All 47 official style previews are included inside the PC Studio and Mobile Agent workspaces.',
     videos: [
       {
         id: 'flight-305',
         shortTitle: 'Flight 305',
-        title: 'Flight 305 — True Crime Showcase',
-        category: 'Documentary',
-        durationLabel: '01:09',
+        title: 'Flight 305',
+        category: 'True Crime Documentary',
+        durationLabel: '1:09',
         formatLabel: '720p Web Preview',
         description:
-          'A complete 1-minute true crime documentary edit built with YT Automator: archival document motion graphics, scene transitions, synchronized narration, pacing, and clean captions.',
+          'A complete true crime documentary edit built with YT Automator: archival document motion graphics, scene transitions, synchronized narration, pacing, and clean captions.',
         videoSrc: '/assets/aistudio/True_Crime_Showcase_8bc0210f.mp4',
         posterSrc: '/assets/aistudio/true_crime_poster.webp',
       },
       {
         id: 'iron-chronicle',
         shortTitle: 'The Iron Chronicle',
-        title: 'The Iron Chronicle — Animated Story Review',
-        category: 'Visual Storyboard',
+        title: 'The Iron Chronicle',
+        category: 'Illustrated Story / Motion Graphics',
         durationLabel: '0:26',
         formatLabel: 'Local MP4 Export',
         description:

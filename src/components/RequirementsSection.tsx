@@ -9,37 +9,38 @@ export const RequirementsSection: React.FC = () => {
   return (
     <section
       id="requirements"
-      className="relative border-t border-[#F5D6B8]/[0.08] bg-[#110C09] py-24 sm:py-32"
+      className="relative scroll-mt-[76px] border-t border-[#3A271D] bg-[#0B0807] py-[48px] md:scroll-mt-[80px] md:py-[64px] lg:scroll-mt-[84px] lg:py-[72px] xl:scroll-mt-[88px] xl:py-[88px]"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
-        <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#FB923C]">System &amp; Setup</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
+      <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-8">
+        <div className="max-w-[680px]">
+          <p className="text-[11px] leading-[16px] font-bold tracking-[0.14em] text-[#FF780A] uppercase md:text-[12px]">
+            SYSTEM &amp; SETUP
+          </p>
+          <h2 className="mt-[10px] text-[30px] leading-[34px] font-extrabold tracking-[-0.03em] text-[#F8EFE5] md:text-[36px] md:leading-[41px] lg:text-[40px] lg:leading-[45px] xl:text-[44px] xl:leading-[49px]">
             {headline}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#CBB7A4] sm:text-lg">
+          <p className="mt-[12px] text-[15px] leading-[23px] text-[#B9A99B] md:text-[16px] md:leading-[25px] lg:leading-[26px] xl:text-[17px] xl:leading-[27px]">
             {description}
           </p>
         </div>
 
-        {/* Clean Two-Column Checklist */}
-        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-[12px] md:grid-cols-2 md:gap-[16px] xl:gap-[20px]">
           {/* Required Column */}
-          <div className="rounded-2xl border border-[#F5D6B8]/12 bg-[#17110D] p-7 sm:p-9 lg:col-span-7">
-            <h3 className="text-lg font-bold tracking-[-0.015em] text-[#FBF4EB]">
+          <div className="rounded-[16px] border border-[#3A271D] bg-[#17100C] p-[18px] md:p-[24px]">
+            <h3 className="text-[18px] leading-[23px] font-bold text-[#F8EFE5]">
               Required
             </h3>
-            <p className="mt-1.5 text-sm text-[#9C8776]">
-              Needed to install and run YT Automator locally on your machine.
+            <p className="mt-1 text-[14px] leading-[21px] text-[#B9A99B]">
+              Needed to install and run YT Automator.
             </p>
-            <ul className="mt-6 space-y-4">
+            <ul className="mt-4 space-y-3">
               {required.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 text-sm leading-relaxed text-[#E7D8C9] sm:text-[15px]"
+                  className="flex items-start gap-2.5 text-[15px] leading-[23px] text-[#F8EFE5]"
                 >
                   <Check
-                    className="mt-1 h-4 w-4 shrink-0 text-[#FB923C]"
+                    className="mt-1 h-4 w-4 shrink-0 text-[#FF780A]"
                     aria-hidden="true"
                   />
                   <span>{item}</span>
@@ -49,21 +50,21 @@ export const RequirementsSection: React.FC = () => {
           </div>
 
           {/* Optional Column */}
-          <div className="rounded-2xl border border-[#F5D6B8]/10 bg-[#140F0C] p-7 sm:p-9 lg:col-span-5">
-            <h3 className="text-lg font-bold tracking-[-0.015em] text-[#FBF4EB]">
+          <div className="rounded-[16px] border border-[#3A271D] bg-[#17100C] p-[18px] md:p-[24px]">
+            <h3 className="text-[18px] leading-[23px] font-bold text-[#F8EFE5]">
               Optional, depending on the feature
             </h3>
-            <p className="mt-1.5 text-sm text-[#9C8776]">
+            <p className="mt-1 text-[14px] leading-[21px] text-[#B9A99B]">
               Only needed if you use specific AI workflows or custom assets.
             </p>
-            <ul className="mt-6 space-y-4">
+            <ul className="mt-4 space-y-3">
               {optional.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 text-sm leading-relaxed text-[#CBB7A4] sm:text-[15px]"
+                  className="flex items-start gap-2.5 text-[15px] leading-[23px] text-[#B9A99B]"
                 >
                   <Plus
-                    className="mt-1 h-4 w-4 shrink-0 text-[#D97706]"
+                    className="mt-1 h-4 w-4 shrink-0 text-[#FF780A]"
                     aria-hidden="true"
                   />
                   <span>{item}</span>
@@ -73,13 +74,13 @@ export const RequirementsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Highlighted API Costs Note (clean all-around warm hairline border, zero left bar) */}
-        <div className="mt-7 flex items-start gap-3.5 rounded-2xl border border-[#F97316]/35 bg-[#23140B] p-5 sm:items-center sm:p-6">
+        {/* Highlighted AI API Cost Note */}
+        <div className="mt-4 flex items-start gap-3 rounded-[16px] border border-[#FF780A]/45 bg-[#21150F] p-4 md:items-center md:p-5">
           <Info
-            className="mt-0.5 h-5 w-5 shrink-0 text-[#FB923C] sm:mt-0"
+            className="mt-0.5 h-5 w-5 shrink-0 text-[#FF780A] md:mt-0"
             aria-hidden="true"
           />
-          <p className="text-sm font-medium leading-relaxed text-[#FBF4EB] sm:text-[15px]">
+          <p className="text-[14px] leading-[21px] font-medium text-[#F8EFE5] md:text-[15px] md:leading-[23px]">
             {highlightedNote}
           </p>
         </div>

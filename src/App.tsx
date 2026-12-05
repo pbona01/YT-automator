@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { SiteHeader } from '@/src/components/SiteHeader';
 import { HeroSection } from '@/src/components/HeroSection';
-import { FeaturesSection } from '@/src/components/FeaturesSection';
+import { StyleLibrarySection } from '@/src/components/StyleLibrarySection';
 import { HowItWorksSection } from '@/src/components/HowItWorksSection';
 import { StoryboardSpotlightSection } from '@/src/components/StoryboardSpotlightSection';
-import { CreatorControlSection } from '@/src/components/CreatorControlSection';
+import { FeaturesSection } from '@/src/components/FeaturesSection';
 import { RequirementsSection } from '@/src/components/RequirementsSection';
-import { IncludedSection } from '@/src/components/IncludedSection';
 import { PricingSection } from '@/src/components/PricingSection';
 import { FaqSection } from '@/src/components/FaqSection';
 import { FinalCtaAndFooter } from '@/src/components/FinalCtaAndFooter';
@@ -33,9 +33,9 @@ interface RouteState {
   reference: string | null;
 }
 
-const DEFAULT_DOCUMENT_TITLE = `YT Automator — Local Video Automation (${formatNaira(
+const DEFAULT_DOCUMENT_TITLE = `YT Automator — PC Studio (${formatNaira(
   SITE_CONFIG.pricing.plans.pc.priceNgn
-)} One-Time)`;
+)}) & Mobile Agent Edition (${formatNaira(SITE_CONFIG.pricing.plans.mobile.priceNgn)})`;
 
 function readCurrentRoute(): RouteState {
   if (typeof window === 'undefined') {
@@ -169,13 +169,21 @@ export default function App() {
     setCheckoutOpen(true);
   }, []);
 
-  const handleSeeWhatItCreates = useCallback(() => {
-    const gallery = document.getElementById('previews') || document.getElementById('storyboard');
-    if (gallery) {
+  const scrollToSection = useCallback((sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (target) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      gallery.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   }, []);
+
+  const handleSeeWhatItCreates = useCallback(() => {
+    scrollToSection('styles');
+  }, [scrollToSection]);
+
+  const handleCompareEditions = useCallback(() => {
+    scrollToSection('pricing');
+  }, [scrollToSection]);
 
   const handleNavigateToSuccess = useCallback(
     (reference: string) => {
@@ -208,29 +216,37 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090706] text-[#FBF4EB]">
+    <div className="min-h-screen bg-[#0B0807] text-[#F8EFE5]">
+      <SiteHeader onOpenCheckout={handleOpenCheckout} />
+
       <main>
-        <HeroSection
-          slots={slots}
-          onOpenCheckout={handleOpenCheckout}
-          onSeeWhatItCreates={handleSeeWhatItCreates}
-        />
-        <StoryboardSpotlightSection />
-        <HowItWorksSection />
-        <FeaturesSection />
-        <CreatorControlSection />
+        {/* Top grid zone: subtle 48px desktop / 32px mobile grid at ~4% opacity fading smoothly before pricing */}
+        <div className="relative overflow-x-clip">
+          <div
+            className="bg-studio-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_0%,#000_78%,transparent_100%)]"
+            aria-hidden="true"
+          />
+          <HeroSection
+            onSeeWhatItCreates={handleSeeWhatItCreates}
+            onCompareEditions={handleCompareEditions}
+          />
+          <StyleLibrarySection />
+          <HowItWorksSection />
+          <StoryboardSpotlightSection />
+          <FeaturesSection />
+        </div>
+
+        {/* Clean flat surface zone (grid faded out before pricing) */}
         <RequirementsSection />
-        <IncludedSection />
         <PricingSection slots={slots} onOpenCheckout={handleOpenCheckout} />
         <FaqSection />
-        <FinalCtaAndFooter
-          slots={slots}
-          onOpenCheckout={handleOpenCheckout}
-          onNavigate={navigateTo}
-          supportEmail={supportEmail}
-          supportWhatsapp={supportWhatsapp}
-        />
       </main>
+
+      <FinalCtaAndFooter
+        onNavigate={navigateTo}
+        supportEmail={supportEmail}
+        supportWhatsapp={supportWhatsapp}
+      />
 
       <CheckoutModal
         open={checkoutOpen}

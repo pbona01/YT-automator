@@ -6,87 +6,80 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section
       id="features"
-      className="relative border-t border-[#F5D6B8]/[0.08] bg-[#110C09] py-12 sm:py-20"
+      className="relative scroll-mt-[76px] border-t border-[#3A271D] py-[48px] md:scroll-mt-[80px] md:py-[64px] lg:scroll-mt-[84px] lg:py-[72px] xl:scroll-mt-[88px] xl:py-[88px]"
     >
-      <div className="mx-auto w-full max-w-[960px] px-4 sm:px-8">
-        <div className="max-w-xl">
-          <p className="text-sm font-medium text-[#FB923C]">Straight to the Point</p>
-          <h2 className="mt-2 text-balance text-2xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-4xl">
-            What it can do vs. what it can&apos;t
+      <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-8">
+        <div className="max-w-[680px]">
+          <p className="text-[11px] leading-[16px] font-bold tracking-[0.14em] text-[#FF780A] uppercase md:text-[12px]">
+            CAPABILITY LIMITS
+          </p>
+          <h2 className="mt-[10px] text-[30px] leading-[34px] font-extrabold tracking-[-0.03em] text-[#F8EFE5] md:text-[36px] md:leading-[41px] lg:text-[40px] lg:leading-[45px] xl:text-[44px] xl:leading-[49px]">
+            What it can and can&apos;t do
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#D8C7B7] sm:text-base">
-            Everything built to help you ship videos faster — and clear expectations upfront.
+          <p className="mt-[12px] text-[15px] leading-[23px] text-[#B9A99B] md:text-[16px] md:leading-[25px] lg:leading-[26px] xl:text-[17px] xl:leading-[27px]">
+            Clear expectations upfront so you know exactly what YT Automator handles before you buy.
           </p>
         </div>
 
-        {/* Two small, compact side-by-side cards */}
-        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:mt-8 sm:grid-cols-2 sm:gap-5">
-          {/* Card 1: What it can do */}
-          <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#F97316]/35 bg-[#17110D] p-4 shadow-[0_12px_36px_rgba(234,88,12,0.08)] sm:p-6">
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F97316]/75 to-transparent"
-              aria-hidden="true"
-            />
-
-            <div className="flex items-center justify-between gap-3 border-b border-[#F5D6B8]/10 pb-3 sm:pb-3.5">
-              <h3 className="text-base font-bold tracking-[-0.01em] text-[#FBF4EB] sm:text-xl">
+        {/* 2 columns on desktop, stacked on phones */}
+        <div className="mt-8 grid grid-cols-1 gap-[12px] md:grid-cols-2 md:gap-[16px] xl:gap-[20px]">
+          {/* Can Do */}
+          <div className="rounded-[16px] border border-[#3A271D] bg-[#17100C] p-[18px] md:p-[24px]">
+            <div className="flex items-center gap-2.5 border-b border-[#3A271D] pb-4">
+              <span
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#FF780A] text-[#150A05]"
+                aria-hidden="true"
+              >
+                <Check className="h-4 w-4 stroke-[2.75]" />
+              </span>
+              <h3 className="text-[18px] leading-[23px] font-bold text-[#F8EFE5]">
                 What it can do
               </h3>
-              <span
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F97316]/35 bg-[#EA580C]/15 text-[#FB923C] sm:h-8 sm:w-8"
-                aria-hidden="true"
-              >
-                <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </span>
             </div>
-
-            <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
-              {SITE_CONFIG.features.map((feature) => (
-                <li key={feature.id} className="flex items-start gap-2.5">
-                  <span
-                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#EA580C]/20 text-[#FB923C]"
+            <ul className="mt-4 space-y-3">
+              {SITE_CONFIG.features.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-start gap-2.5 text-[15px] leading-[23px] text-[#F8EFE5]"
+                >
+                  <Check
+                    className="mt-1 h-4 w-4 shrink-0 text-[#FF780A]"
                     aria-hidden="true"
-                  >
-                    <Check className="h-3 w-3" />
-                  </span>
-                  <span className="text-[13px] font-medium leading-snug text-[#FBF4EB] sm:text-sm">
-                    {feature.title}
-                  </span>
+                  />
+                  <span>{item.title}</span>
                 </li>
               ))}
             </ul>
-          </article>
+          </div>
 
-          {/* Card 2: What it can't do */}
-          <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#F5D6B8]/12 bg-[#130E0B] p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-3 border-b border-[#F5D6B8]/10 pb-3 sm:pb-3.5">
-              <h3 className="text-base font-bold tracking-[-0.01em] text-[#FBF4EB] sm:text-xl">
+          {/* Cannot Do */}
+          <div className="rounded-[16px] border border-[#3A271D] bg-[#17100C] p-[18px] md:p-[24px]">
+            <div className="flex items-center gap-2.5 border-b border-[#3A271D] pb-4">
+              <span
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[#3A271D] bg-[#21150F] text-[#B9A99B]"
+                aria-hidden="true"
+              >
+                <X className="h-4 w-4" />
+              </span>
+              <h3 className="text-[18px] leading-[23px] font-bold text-[#F8EFE5]">
                 What it can&apos;t do
               </h3>
-              <span
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F5D6B8]/14 bg-[#1E1611] text-[#B8A392] sm:h-8 sm:w-8"
-                aria-hidden="true"
-              >
-                <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </span>
             </div>
-
-            <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
+            <ul className="mt-4 space-y-3">
               {SITE_CONFIG.limitations.map((item) => (
-                <li key={item.id} className="flex items-start gap-2.5">
-                  <span
-                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#2A1D15] text-[#B8A392]"
+                <li
+                  key={item.id}
+                  className="flex items-start gap-2.5 text-[15px] leading-[23px] text-[#B9A99B]"
+                >
+                  <X
+                    className="mt-1 h-4 w-4 shrink-0 text-[#B9A99B]"
                     aria-hidden="true"
-                  >
-                    <X className="h-3 w-3" />
-                  </span>
-                  <span className="text-[13px] leading-snug text-[#CBB7A4] sm:text-sm">
-                    {item.title}
-                  </span>
+                  />
+                  <span>{item.title}</span>
                 </li>
               ))}
             </ul>
-          </article>
+          </div>
         </div>
       </div>
     </section>

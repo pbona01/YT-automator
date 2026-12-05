@@ -1,17 +1,7 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Expand, Film, RefreshCw } from 'lucide-react';
-import { FastVideoPlayer } from '@/src/components/FastVideoPlayer';
+import { CheckCircle2, Expand, RefreshCw } from 'lucide-react';
 import { MediaLightbox } from '@/src/components/MediaLightbox';
 import { SITE_CONFIG } from '@/src/config/siteConfig';
-import {
-  INITIAL_PREVIEW_STATE,
-  buildCloseButtonLabel,
-  buildPlayButtonLabel,
-  closeImageLightbox,
-  closeVideoPreview,
-  openImageLightbox,
-  openVideoPreview,
-} from '@/src/lib/previewGalleryLogic';
 
 const SCENE_VARIATIONS = [
   'Scene 04 — Mason & Vance corridor frame with callout arrows (Approved)',
@@ -19,10 +9,15 @@ const SCENE_VARIATIONS = [
   'Scene 08 — Ore-to-iron animated infographic sequence (Approved)',
 ];
 
+/**
+ * Genuine Workspace & Storyboard Proof (#storyboard):
+ * - 55/45 media/text split on desktop; text then media on mobile.
+ * - Preserves the genuine local workspace screenshot at its natural 1918x915 ratio with enlargement.
+ * - Keeps the 2 real workflow captures (Style Reaping + Storyboard Scene Sheet) without duplicating MP4s.
+ */
 export const StoryboardSpotlightSection: React.FC = () => {
-  const { eyebrow, headline, description, videos, stills, catalogHonestyNote } =
-    SITE_CONFIG.previews;
-  const [previewState, setPreviewState] = useState(INITIAL_PREVIEW_STATE);
+  const { workspaceScreenshot } = SITE_CONFIG.hero.media;
+  const { stills } = SITE_CONFIG.previews;
   const [sceneVariationIdx, setSceneVariationIdx] = useState(0);
   const [lightboxMedia, setLightboxMedia] = useState<{
     src: string;
@@ -31,202 +26,140 @@ export const StoryboardSpotlightSection: React.FC = () => {
     caption: string;
   } | null>(null);
 
-  const handleOpenLightbox = (media: {
-    src: string;
-    alt: string;
-    title: string;
-    caption: string;
-  }) => {
-    setPreviewState(openImageLightbox());
-    setLightboxMedia(media);
-  };
-
-  const handleCloseLightbox = () => {
-    setLightboxMedia(null);
-    setPreviewState((prev) => closeImageLightbox(prev));
-  };
-
   return (
     <section
-      id="previews"
-      className="relative overflow-hidden border-t border-[#F5D6B8]/[0.08] bg-[#110C09] py-16 sm:py-24 lg:py-28"
+      id="storyboard"
+      className="relative scroll-mt-[76px] border-t border-[#3A271D] py-[48px] md:scroll-mt-[80px] md:py-[64px] lg:scroll-mt-[84px] lg:py-[72px] xl:scroll-mt-[88px] xl:py-[88px]"
     >
-      {/* Subtle warm ambient spotlight */}
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C2410C]/12 blur-[150px]"
-        aria-hidden="true"
-      />
+      <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-8">
+        {/* 55/45 Media/Text Split on Desktop — Text first, then Media on Mobile */}
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.22fr_1fr] lg:gap-10">
+          {/* Media (Left on Desktop, Second on Mobile) */}
+          <div className="order-2 lg:order-1">
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxMedia({
+                  src: workspaceScreenshot,
+                  alt: 'YT Automator local workspace showing Presets, Visual Storyboard, Motion Design Lab, and built-in tab guides',
+                  title: 'YT Automator Local Workspace',
+                  caption:
+                    'Runs locally on your computer with Presets, Visual Storyboard, Motion Design Lab, and built-in tab guides.',
+                })
+              }
+              aria-label="Inspect full-size YT Automator workspace screenshot"
+              className="group block w-full overflow-hidden rounded-[20px] border border-[#3A271D] bg-[#17100C] p-3 text-left transition-colors duration-[160ms] hover:border-[#6A4A37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0B0807] md:p-4 cursor-pointer"
+            >
+              <div className="mb-2.5 flex items-center justify-between gap-3 px-1 text-[12px] text-[#B9A99B]">
+                <span className="font-mono-tabular truncate">
+                  localhost:3000 · YT Automator Workspace
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#F8EFE5] group-hover:text-[#FF963B]">
+                  <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Enlarge</span>
+                </span>
+              </div>
+              {/* Preserves exact natural ratio (1918 x 915) */}
+              <div className="overflow-hidden rounded-[12px] border border-[#3A271D] bg-[#0B0807]">
+                <img
+                  src={workspaceScreenshot}
+                  width={1918}
+                  height={915}
+                  alt="YT Automator local workspace showing Presets, Visual Storyboard, Motion Design Lab, and built-in tab guides"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full"
+                />
+              </div>
+            </button>
+          </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-8">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium text-[#FB923C]">{eyebrow}</p>
-          <h2 className="mt-3 text-balance text-3xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-5xl">
-            {headline}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#D8C7B7] sm:text-lg">
-            {description}
-          </p>
-        </div>
+          {/* Text (Right on Desktop, First on Mobile) */}
+          <div className="order-1 lg:order-2">
+            <p className="text-[11px] leading-[16px] font-bold tracking-[0.14em] text-[#FF780A] uppercase md:text-[12px]">
+              INSIDE THE STUDIO
+            </p>
+            <h2 className="mt-[10px] text-[30px] leading-[34px] font-extrabold tracking-[-0.03em] text-[#F8EFE5] md:text-[36px] md:leading-[41px] lg:text-[40px] lg:leading-[45px] xl:text-[44px] xl:leading-[49px]">
+              Review every scene before you render.
+            </h2>
+            <p className="mt-[14px] text-[15px] leading-[23px] text-[#B9A99B] md:text-[16px] md:leading-[25px] lg:leading-[26px] xl:text-[17px] xl:leading-[27px]">
+              Instead of blind one-click video generators, YT Automator lays out your scenes, style
+              direction, captions, and assets so you can regenerate or swap any frame before
+              exporting your MP4.
+            </p>
 
-        {/* Verified Real Video Previews — 2 real cards, no swipe carousel, one preview plays at a time */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-2">
-          {videos.map((clip) => {
-            const isActive = previewState.activeVideoId === clip.id;
-            return (
-              <article
-                key={clip.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[#F5D6B8]/14 bg-[#17110D] shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
+            {/* Lightweight interactive scene-review status preview */}
+            <div className="mt-6 rounded-[16px] border border-[#3A271D] bg-[#17100C] p-4">
+              <div className="flex items-start gap-2.5 text-[14px] leading-[21px] text-[#F8EFE5]">
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#FF780A]"
+                  aria-hidden="true"
+                />
+                <span aria-live="polite">{SCENE_VARIATIONS[sceneVariationIdx]}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSceneVariationIdx((prev) => (prev + 1) % SCENE_VARIATIONS.length)
+                }
+                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[#3A271D] bg-[#21150F] px-4 text-[13px] font-semibold text-[#F8EFE5] transition-colors duration-[160ms] hover:border-[#FF780A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#17100C] cursor-pointer"
               >
-                {/* Reserved 16:9 frame prevents layout shift */}
-                <div className="aspect-video w-full overflow-hidden border-b border-[#F5D6B8]/10 bg-black">
-                  <FastVideoPlayer
-                    src={clip.videoSrc}
-                    poster={clip.posterSrc}
-                    title={clip.shortTitle}
-                    playLabel={buildPlayButtonLabel(clip.shortTitle)}
-                    closeLabel={buildCloseButtonLabel(clip.shortTitle)}
-                    durationLabel={clip.durationLabel}
-                    isOpen={isActive}
-                    onOpen={() => setPreviewState((prev) => openVideoPreview(prev, clip.id))}
-                    onClose={() => setPreviewState((prev) => closeVideoPreview(prev, clip.id))}
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  {/* Unboxed clean metadata with typographic separators */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#CBB7A4]">
-                    <span className="font-semibold text-[#FB923C]">{clip.category}</span>
-                    <span aria-hidden="true" className="text-[#7D6A5C]">
-                      ·
-                    </span>
-                    <span className="font-mono-tabular">{clip.durationLabel}</span>
-                    <span aria-hidden="true" className="text-[#7D6A5C]">
-                      ·
-                    </span>
-                    <span>{clip.formatLabel}</span>
-                  </div>
-
-                  <h3 className="mt-2.5 text-xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-2xl">
-                    {clip.title}
-                  </h3>
-                  <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#D8C7B7]">
-                    {clip.description}
-                  </p>
-
-                  <p className="mt-4 inline-flex items-center gap-1.5 border-t border-[#F5D6B8]/10 pt-3.5 text-xs text-[#CBB7A4]">
-                    <Film className="h-3.5 w-3.5 shrink-0 text-[#FB923C]" aria-hidden="true" />
-                    <span>
-                      {isActive
-                        ? 'Playing inline muted — use Unmute or player controls for audio.'
-                        : 'Poster preview loaded — click Play to stream MP4 inline.'}
-                    </span>
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Storyboard & Style Reaping Proof Captures (preserves #storyboard anchor, zero duplicate videos) */}
-        <div id="storyboard" className="mt-10 scroll-mt-24 pt-2 sm:mt-12">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-semibold text-[#FB923C] sm:text-sm">
-                Visual Storyboard &amp; Direction Captures
-              </p>
-              <h3 className="mt-1 text-xl font-bold tracking-[-0.015em] text-[#FBF4EB] sm:text-2xl">
-                Inspect scenes and style pacing before you render
-              </h3>
+                <RefreshCw className="h-3.5 w-3.5 text-[#FF780A]" aria-hidden="true" />
+                <span>Preview next scene state</span>
+              </button>
             </div>
           </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {stills.map((still, idx) => {
-              const isStoryboardSheet = idx === 1;
-              return (
-                <article
-                  key={still.id}
-                  className="flex flex-col rounded-2xl border border-[#F5D6B8]/12 bg-[#16100C] p-5 sm:p-6"
-                >
-                  <p className="font-mono-tabular text-xs font-semibold text-[#FB923C]">
-                    {still.step}
-                  </p>
-                  <h4 className="mt-2 text-lg font-bold tracking-[-0.012em] text-[#FBF4EB] sm:text-xl">
-                    {still.title}
-                  </h4>
-                  <p className="mt-2 text-sm leading-relaxed text-[#CBB7A4]">{still.summary}</p>
-
-                  <div className="mt-4">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenLightbox({
-                          src: still.mediaSrc,
-                          alt: still.mediaAlt,
-                          title: `${still.step} — ${still.title}`,
-                          caption: still.summary,
-                        })
-                      }
-                      aria-label={`Inspect ${still.title} full-size`}
-                      className="group relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#F5D6B8]/15 bg-[#0D0907] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] cursor-pointer"
-                    >
-                      <img
-                        src={still.mediaSrc}
-                        alt={still.mediaAlt}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute right-2.5 bottom-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#F5D6B8]/25 bg-[#090706]/90 px-3 py-1 text-xs font-medium text-[#FBF4EB] transition-colors group-hover:border-[#F97316]/60 group-hover:text-[#FDBA74]"
-                      >
-                        <Expand className="h-3.5 w-3.5" />
-                        <span>Inspect full size</span>
-                      </span>
-                    </button>
-                    <p className="mt-2 text-xs leading-relaxed text-[#B8A392]">{still.caption}</p>
-                  </div>
-
-                  {isStoryboardSheet ? (
-                    <div className="mt-4 flex flex-col gap-3 border-t border-[#F5D6B8]/10 pt-4">
-                      <p aria-live="polite" className="text-xs leading-relaxed text-[#D8C7B7]">
-                        {SCENE_VARIATIONS[sceneVariationIdx]}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSceneVariationIdx((prev) => (prev + 1) % SCENE_VARIATIONS.length)
-                        }
-                        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-[#F97316]/40 bg-[#EA580C]/15 px-3.5 text-xs font-semibold text-[#FDBA74] transition-colors hover:bg-[#EA580C]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] cursor-pointer"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Regenerate scene preview</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-4 flex items-start gap-2 border-t border-[#F5D6B8]/10 pt-4 text-xs leading-relaxed text-[#CBB7A4]">
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#FB923C]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Builds an original visual direction from an authorized reference without
-                        copying footage.
-                      </span>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Transparent catalog scope note — no fake "Browse all 47 styles" CTA */}
-        <p className="mt-8 border-t border-[#F5D6B8]/10 pt-5 text-xs leading-relaxed text-[#CBB7A4] sm:text-sm">
-          {catalogHonestyNote}
-        </p>
+        {/* Genuine Storyboard & Style Reaping Captures (no duplicate videos) */}
+        <div className="mt-8 grid grid-cols-1 gap-[12px] md:mt-10 md:grid-cols-2 md:gap-[16px] xl:gap-[20px]">
+          {stills.map((still) => (
+            <button
+              key={still.id}
+              type="button"
+              onClick={() =>
+                setLightboxMedia({
+                  src: still.mediaSrc,
+                  alt: still.mediaAlt,
+                  title: `${still.step} — ${still.title}`,
+                  caption: still.caption,
+                })
+              }
+              aria-label={`Inspect ${still.title} full-size`}
+              className="group flex flex-col overflow-hidden rounded-[16px] border border-[#3A271D] bg-[#17100C] p-3 text-left transition-colors duration-[160ms] hover:border-[#6A4A37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0B0807] md:p-4 cursor-pointer"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[#3A271D] bg-[#0B0807]">
+                <img
+                  src={still.mediaSrc}
+                  alt={still.mediaAlt}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-[8px] border border-[#3A271D] bg-[#0B0807]/90 px-2.5 py-1 text-[11px] font-semibold text-[#F8EFE5] group-hover:border-[#FF780A]"
+                >
+                  <Expand className="h-3 w-3" />
+                  <span>Inspect</span>
+                </span>
+              </div>
+              <div className="px-1 pt-3 pb-1">
+                <p className="font-mono-tabular text-[11px] font-bold tracking-[0.12em] text-[#FF780A] uppercase">
+                  {still.step}
+                </p>
+                <h3 className="mt-1 text-[17px] leading-[22px] font-bold text-[#F8EFE5]">
+                  {still.title}
+                </h3>
+                <p className="mt-1.5 text-[14px] leading-[21px] text-[#B9A99B]">
+                  {still.summary}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
 
       <MediaLightbox
@@ -235,7 +168,7 @@ export const StoryboardSpotlightSection: React.FC = () => {
         alt={lightboxMedia?.alt || ''}
         title={lightboxMedia?.title || ''}
         caption={lightboxMedia?.caption}
-        onClose={handleCloseLightbox}
+        onClose={() => setLightboxMedia(null)}
       />
     </section>
   );
