@@ -43,7 +43,7 @@ test('accessible play and close labels match required naming format', () => {
   assert.equal(buildPlayButtonLabel('Flight 305'), 'Play Flight 305 preview');
   assert.equal(buildPlayButtonLabel('Born in Lore'), 'Play Born in Lore preview');
   assert.equal(buildPlayButtonLabel('The Masculine Lab'), 'Play The Masculine Lab preview');
-  assert.equal(buildPlayButtonLabel('Side Character'), 'Play Side Character preview');
+  assert.equal(buildPlayButtonLabel('Rewatch TV'), 'Play Rewatch TV preview');
   assert.equal(buildCloseButtonLabel('Flight 305'), 'Close Flight 305 preview');
 });
 
@@ -69,7 +69,7 @@ test('catalog helpers return 4 featured previews, real categories, search result
 
   const searchMatches = filterVideoPreviews(videos, 'All', '60fps');
   assert.equal(searchMatches.length, 1);
-  assert.equal(searchMatches[0].id, 'side-character');
+  assert.equal(searchMatches[0].id, 'rewatch-tv');
 
   const noResults = filterVideoPreviews(videos, 'All', 'nonexistent-style-xyz');
   assert.equal(noResults.length, 0);
