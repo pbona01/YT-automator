@@ -32,6 +32,8 @@ export interface VerifiedVideoPreview {
   shortTitle: string;
   title: string;
   category: string;
+  filterCategory: string;
+  featured: boolean;
   durationLabel: string;
   formatLabel: string;
   description: string;
@@ -229,13 +231,15 @@ export const SITE_CONFIG = {
     headline: 'See what you can make.',
     description: 'Tap a style to watch a real preview.',
     catalogHonestyNote:
-      'Two verified MP4 exports are shown publicly here. All 47 official style previews are included inside the PC Studio and Mobile Agent workspaces.',
+      'Five verified MP4 exports are published publicly here. All 47 official style previews are included inside the PC Studio and Mobile Agent workspaces.',
     videos: [
       {
         id: 'flight-305',
         shortTitle: 'Flight 305',
         title: 'Flight 305',
         category: 'True Crime Documentary',
+        filterCategory: 'Documentary',
+        featured: true,
         durationLabel: '1:09',
         formatLabel: '720p Web Preview',
         description:
@@ -244,10 +248,54 @@ export const SITE_CONFIG = {
         posterSrc: '/assets/aistudio/true_crime_poster.webp',
       },
       {
+        id: 'born-in-lore',
+        shortTitle: 'Born in Lore',
+        title: 'Born in Lore',
+        category: 'Animated Lore Storytelling',
+        filterCategory: 'Animated Lore',
+        featured: true,
+        durationLabel: '0:55',
+        formatLabel: '720p Web Preview',
+        description:
+          'Character-driven 2D lore storytelling with custom illustrated scenes, chapter cards, animated maps, polaroid reveals, and synced voice-over narration.',
+        videoSrc: '/assets/aistudio/shrek_born_in_lore_preview_0ae981fc.mp4',
+        posterSrc: '/assets/aistudio/born_in_lore_poster.webp',
+      },
+      {
+        id: 'masculine-lab',
+        shortTitle: 'The Masculine Lab',
+        title: 'The Masculine Lab',
+        category: 'Editorial Motion Graphics',
+        filterCategory: 'Motion Graphics',
+        featured: true,
+        durationLabel: '1:00',
+        formatLabel: '720p Web Preview',
+        description:
+          'Minimalist self-improvement motion design featuring editorial typography, floating callout cards, animated data graphs, and crisp pacing.',
+        videoSrc: '/assets/aistudio/masculine-lab-60s-v2_45547f94.mp4',
+        posterSrc: '/assets/aistudio/masculine_lab_poster.webp',
+      },
+      {
+        id: 'side-character',
+        shortTitle: 'Side Character',
+        title: 'Side Character',
+        category: 'Cartoon Breakdown / Listicle',
+        filterCategory: 'Cartoon Breakdown',
+        featured: true,
+        durationLabel: '1:14',
+        formatLabel: '720p 60fps Preview',
+        description:
+          'Fast-paced 60fps cartoon countdown edit with kinetic captions, dramatic silhouette reveals, character progress badges, and punchy transitions.',
+        videoSrc: '/assets/aistudio/sidecharacter67_1min_preview_60fps_bb54c3f4.mp4',
+        posterSrc: '/assets/aistudio/side_character_poster.webp',
+      },
+      {
         id: 'iron-chronicle',
         shortTitle: 'The Iron Chronicle',
         title: 'The Iron Chronicle',
         category: 'Illustrated Story / Motion Graphics',
+        filterCategory: 'Illustrated Story',
+        featured: false,
         durationLabel: '0:26',
         formatLabel: 'Local MP4 Export',
         description:

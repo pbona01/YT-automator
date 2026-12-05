@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
-import { Play } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import { VideoPreviewModal } from '@/src/components/VideoPreviewModal';
 import { SITE_CONFIG, type VerifiedVideoPreview } from '@/src/config/siteConfig';
-import { buildPlayButtonLabel } from '@/src/lib/previewGalleryLogic';
+import { buildPlayButtonLabel, getFeaturedPreviews } from '@/src/lib/previewGalleryLogic';
+
+interface StyleLibrarySectionProps {
+  onBrowsePreviews: () => void;
+}
 
 /**
  * Featured Style Library (#styles):
  * - Directly follows the Hero, separated by a 1px warm border.
- * - Because only 2 verified public MP4 previews exist in the repo, renders a centered
- *   2-card grid capped at 700px on desktop and kept side-by-side (grid-cols-2) on mobile.
+ * - Renders 4 verified real previews in a 4-column desktop grid (>=1100px) and
+ *   2-column grid below 1100px (including 320px phones).
  * - Each card is a single accessible button trigger (no nested buttons); zero MP4 requests
- *   fire until a card is tapped, opening VideoPreviewModal.
- * - Omits "Browse all 47 styles" CTA because 47 public catalog entries do not exist in the repo.
+ *   fire until tapped, opening VideoPreviewModal.
+ * - Shows "Browse previews" 24px below the grid (full width on phone) linking to the real
+ *   /styles gallery containing all 5 verified public previews (never claiming 47 public entries).
  */
-export const StyleLibrarySection: React.FC = () => {
+export const StyleLibrarySection: React.FC<StyleLibrarySectionProps> = ({
+  onBrowsePreviews,
+}) => {
   const { eyebrow, headline, description, videos, catalogHonestyNote } = SITE_CONFIG.previews;
+  const featuredVideos = getFeaturedPreviews(videos);
+  const hasMorePreviews = videos.length > featuredVideos.length;
   const [activeVideo, setActiveVideo] = useState<VerifiedVideoPreview | null>(null);
 
   return (
@@ -39,9 +48,9 @@ export const StyleLibrarySection: React.FC = () => {
           </p>
         </div>
 
-        {/* 2 verified public previews: centered max-w-[700px] desktop, side-by-side 2-col on mobile including 320px */}
-        <div className="mx-auto mt-[20px] grid max-w-[700px] grid-cols-2 gap-[12px] md:mt-[28px] md:gap-[16px] xl:gap-[20px]">
-          {videos.map((video) => (
+        {/* 4 verified previews: 4 columns at >=1100px, 2 columns below 1100px (including 320px phones) */}
+        <div className="mt-[20px] grid grid-cols-2 gap-[12px] md:mt-[28px] md:gap-[16px] min-[1100px]:grid-cols-4 xl:gap-[20px]">
+          {featuredVideos.map((video) => (
             <button
               key={video.id}
               type="button"
@@ -88,8 +97,25 @@ export const StyleLibrarySection: React.FC = () => {
           ))}
         </div>
 
-        {/* Honest catalog scope note (Browse CTA omitted until a verified public library exists) */}
-        <p className="mx-auto mt-6 max-w-[620px] text-center text-[13px] leading-[19px] text-[#B9A99B]">
+        {/* Real Browse previews CTA (24px below grid, full width on phone) — only shown because 5 verified entries exist */}
+        {hasMorePreviews && (
+          <div className="mt-[24px] flex justify-center">
+            <a
+              href="/styles"
+              onClick={(e) => {
+                e.preventDefault();
+                onBrowsePreviews();
+              }}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] border border-[#3A271D] bg-[#17100C] px-[20px] text-[15px] font-semibold text-[#F8EFE5] transition-colors duration-[160ms] hover:border-[#FF780A] hover:bg-[#21150F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0B0807] sm:w-auto"
+            >
+              <span>Browse previews ({videos.length})</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#FF780A]" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+
+        {/* Honest catalog scope note */}
+        <p className="mx-auto mt-4 max-w-[660px] text-center text-[13px] leading-[19px] text-[#B9A99B]">
           {catalogHonestyNote}
         </p>
       </div>

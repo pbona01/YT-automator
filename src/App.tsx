@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { SiteHeader } from '@/src/components/SiteHeader';
 import { HeroSection } from '@/src/components/HeroSection';
 import { StyleLibrarySection } from '@/src/components/StyleLibrarySection';
+import { StylesGalleryPage } from '@/src/components/StylesGalleryPage';
 import { HowItWorksSection } from '@/src/components/HowItWorksSection';
 import { StoryboardSpotlightSection } from '@/src/components/StoryboardSpotlightSection';
 import { FeaturesSection } from '@/src/components/FeaturesSection';
@@ -56,7 +57,9 @@ export default function App() {
   const [supportWhatsapp, setSupportWhatsapp] = useState<string>(SITE_CONFIG.support.whatsappUrl);
   const [slots, setSlots] = useState<LaunchSlotCounts>(DEFAULT_LAUNCH_SLOTS);
 
+  const normalizedPath = route.pathname.replace(/\/+$/, '') || '/';
   const policySlug = resolvePolicySlug(route.pathname);
+  const isStylesGallery = normalizedPath === '/styles';
 
   const fetchPublicConfig = useCallback((forceFresh = false) => {
     let cancelled = false;
@@ -114,11 +117,11 @@ export default function App() {
   }, [fetchPublicConfig]);
 
   useEffect(() => {
-    if (route.pathname === '/') {
+    if (normalizedPath === '/') {
       return fetchPublicConfig(true);
     }
     return undefined;
-  }, [route.pathname, fetchPublicConfig]);
+  }, [normalizedPath, fetchPublicConfig]);
 
   useEffect(() => {
     const onPopState = () => setRoute(readCurrentRoute());
@@ -135,6 +138,8 @@ export default function App() {
       document.title = REFUNDS_PAGE.documentTitle;
     } else if (policySlug === 'support') {
       document.title = SUPPORT_PAGE.documentTitle;
+    } else if (isStylesGallery) {
+      document.title = 'Verified Style Previews — YT Automator';
     } else {
       document.title = DEFAULT_DOCUMENT_TITLE;
     }
@@ -155,7 +160,7 @@ export default function App() {
       document.head.appendChild(ogUrl);
     }
     ogUrl.setAttribute('content', canonicalUrl);
-  }, [policySlug, route.pathname]);
+  }, [policySlug, isStylesGallery, route.pathname]);
 
   const navigateTo = useCallback((url: string) => {
     window.history.pushState({}, '', url);
@@ -201,7 +206,7 @@ export default function App() {
     setCheckoutOpen(true);
   }, [navigateTo]);
 
-  if (route.pathname.replace(/\/+$/, '') === '/success') {
+  if (normalizedPath === '/success') {
     return (
       <PaymentSuccessPage
         reference={route.reference}
@@ -213,6 +218,26 @@ export default function App() {
 
   if (policySlug) {
     return <PolicyPage slug={policySlug} onNavigate={navigateTo} />;
+  }
+
+  if (isStylesGallery) {
+    return (
+      <>
+        <StylesGalleryPage
+          onNavigate={navigateTo}
+          onOpenCheckout={handleOpenCheckout}
+          supportEmail={supportEmail}
+          supportWhatsapp={supportWhatsapp}
+        />
+        <CheckoutModal
+          open={checkoutOpen}
+          initialPlan={checkoutPlan}
+          slots={slots}
+          onClose={() => setCheckoutOpen(false)}
+          onNavigateToSuccess={handleNavigateToSuccess}
+        />
+      </>
+    );
   }
 
   return (
@@ -230,7 +255,7 @@ export default function App() {
             onSeeWhatItCreates={handleSeeWhatItCreates}
             onCompareEditions={handleCompareEditions}
           />
-          <StyleLibrarySection />
+          <StyleLibrarySection onBrowsePreviews={() => navigateTo('/styles')} />
           <HowItWorksSection />
           <StoryboardSpotlightSection />
           <FeaturesSection />

@@ -30,12 +30,19 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenCheckout }) => {
     return undefined;
   }, [mobileMenuOpen]);
 
+  const resolveHref = (hash: string) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      return `/${hash}`;
+    }
+    return hash;
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#3A271D] bg-[#0B0807]/95">
       <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center justify-between gap-4 px-4 md:h-[64px] md:px-6 lg:h-[68px] lg:px-8 xl:h-[72px]">
         {/* Left: Pixel Fox (28px desktop / 24px phone) + 16px/700 wordmark */}
         <a
-          href="#top"
+          href={resolveHref('#top')}
           onClick={() => setMobileMenuOpen(false)}
           aria-label="YT Automator home"
           className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-[10px] pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0B0807]"
@@ -56,7 +63,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenCheckout }) => {
           {SITE_CONFIG.navigation.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={resolveHref(item.href)}
               className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-[8px] px-1 text-[14px] font-medium text-[#B9A99B] transition-colors duration-[160ms] hover:text-[#F8EFE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0B0807]"
             >
               {item.label}
@@ -102,7 +109,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenCheckout }) => {
             {SITE_CONFIG.navigation.map((item) => (
               <a
                 key={item.href}
-                href={item.href}
+                href={resolveHref(item.href)}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[48px] items-center text-[15px] font-medium text-[#F8EFE5] transition-colors duration-[160ms] hover:text-[#FF963B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAA62] focus-visible:ring-inset"
               >

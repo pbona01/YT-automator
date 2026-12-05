@@ -6,6 +6,9 @@ import {
   buildPlayButtonLabel,
   closeImageLightbox,
   closeVideoPreview,
+  filterVideoPreviews,
+  getFeaturedPreviews,
+  getPreviewCategories,
   openImageLightbox,
   openVideoPreview,
 } from './previewGalleryLogic.ts';
@@ -16,8 +19,8 @@ test('preview state enforces strictly one active video or lightbox preview at a 
   assert.deepEqual(s1, { activeVideoId: 'flight-305', lightboxOpen: false });
 
   // Opening second clip closes first clip automatically
-  const s2 = openVideoPreview(s1, 'iron-chronicle');
-  assert.deepEqual(s2, { activeVideoId: 'iron-chronicle', lightboxOpen: false });
+  const s2 = openVideoPreview(s1, 'born-in-lore');
+  assert.deepEqual(s2, { activeVideoId: 'born-in-lore', lightboxOpen: false });
 
   // Opening image lightbox pauses/closes active video
   const s3 = openImageLightbox();
@@ -32,14 +35,44 @@ test('preview state enforces strictly one active video or lightbox preview at a 
   assert.deepEqual(s5, s2);
 
   // Closing the active video returns cleanly to idle state
-  const s6 = closeVideoPreview(s2, 'iron-chronicle');
+  const s6 = closeVideoPreview(s2, 'born-in-lore');
   assert.deepEqual(s6, INITIAL_PREVIEW_STATE);
 });
 
 test('accessible play and close labels match required naming format', () => {
   assert.equal(buildPlayButtonLabel('Flight 305'), 'Play Flight 305 preview');
-  assert.equal(buildPlayButtonLabel('The Iron Chronicle'), 'Play The Iron Chronicle preview');
+  assert.equal(buildPlayButtonLabel('Born in Lore'), 'Play Born in Lore preview');
+  assert.equal(buildPlayButtonLabel('The Masculine Lab'), 'Play The Masculine Lab preview');
+  assert.equal(buildPlayButtonLabel('Side Character'), 'Play Side Character preview');
   assert.equal(buildCloseButtonLabel('Flight 305'), 'Close Flight 305 preview');
+});
+
+test('catalog helpers return 4 featured previews, real categories, search results, and empty state', () => {
+  const videos = SITE_CONFIG.previews.videos;
+  assert.equal(videos.length, 5);
+
+  const uniqueVideoPaths = new Set(videos.map((v) => v.videoSrc));
+  assert.equal(uniqueVideoPaths.size, 5);
+
+  const featured = getFeaturedPreviews(videos);
+  assert.equal(featured.length, 4);
+
+  const categories = getPreviewCategories(videos);
+  assert.equal(categories[0], 'All');
+  assert.ok(categories.includes('Animated Lore'));
+  assert.ok(categories.includes('Motion Graphics'));
+  assert.ok(categories.includes('Cartoon Breakdown'));
+
+  const loreOnly = filterVideoPreviews(videos, 'Animated Lore', '');
+  assert.equal(loreOnly.length, 1);
+  assert.equal(loreOnly[0].id, 'born-in-lore');
+
+  const searchMatches = filterVideoPreviews(videos, 'All', '60fps');
+  assert.equal(searchMatches.length, 1);
+  assert.equal(searchMatches[0].id, 'side-character');
+
+  const noResults = filterVideoPreviews(videos, 'All', 'nonexistent-style-xyz');
+  assert.equal(noResults.length, 0);
 });
 
 test('SITE_CONFIG matches redesigned navigation, 3-step workflow, honest reference wording, and config-driven pricing', () => {
@@ -76,9 +109,4 @@ test('SITE_CONFIG matches redesigned navigation, 3-step workflow, honest referen
     SITE_CONFIG.pricing.plans.mobile.ctaLabel,
     `Get Mobile Edition — ${formatNaira(SITE_CONFIG.pricing.plans.mobile.priceNgn)}`
   );
-
-  // Only verified real MP4 previews are listed (no fake padding)
-  assert.equal(SITE_CONFIG.previews.videos.length, 2);
-  const videoPaths = new Set(SITE_CONFIG.previews.videos.map((v) => v.videoSrc));
-  assert.equal(videoPaths.size, 2);
 });
